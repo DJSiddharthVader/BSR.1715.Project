@@ -7,48 +7,55 @@ date: "`r Sys.Date()`"
 
 ## Basic Model Setup
 
-For every patient we have their 
-
-1. demographic features :
-   - `current_age`
-   - `gender`
-   - `ethnicity`
-   - `religiosity`
-   - `marriage status`
-4. Other phenotypes
-   - alcohol use disorder
-   - substance use disorders
-2. Patient Outcome, whether they were coded for 
-   - SI 
-   - Broad SA 
-   - Narrow SA
-
-```{r loading_data}
-print("TODO")
-# all_medical_history_shape_features_df <- load_all_patient_history_features(force_redo=FALSE)
-# all_demographics_data_df <- load_demographics_data(force_redo=FALSE)
-# all_patient_outcomes_df <- load_all_patient_outcomes(force_redo=FALSE)
-# all_model_data_df <- 
-#     all_demographics_data_df %>%
-#     inner_join(
-#         all_patient_outcomes_df,
-#         by='FID'
-#     ) %>%
-#     inner_join(
-#         all_medical_history_shape_features_df,
-#         by='FID'
-#     ) %>%
-#     # make every row a full nested tibble that can be cleanly run with a liner model
-#     nest(
-#         dataset=
-#             -c(
-#                outcome.type,
-#                history_metric,
-#             )
-#     )
-# all_model_data_df %>% 
-#     head() %>%
-#     kable()
+Now we can combine these tables so we have patient demographics + outcomes + medical history features all together
+```{r combine_clean_data_lo}
+all_demographics_data_df              <- load_demographics_data(force_redo=FALSE)
+all_medical_history_shape_features_df <- load_all_patient_history_features(force_redo=FALSE)
+all_patient_outcomes_df               <- load_all_patient_outcomes(force_redo=FALSE)
+# Here adjusting patient out come so it's easier to compare like prior infor of 
+# if someone in SUD or Alc_UD group etc
+adjust_patient_out <- 
+    all_patient_outcomes_df %>%
+    select(FID, outcome.type, n_codes, n_unique_codes) %>%
+    mutate(
+        n_codes = ifelse(is.na(n_codes), 0, n_codes), 
+        n_unique_codes = ifelse(is.na(n_unique_codes), 0, n_unique_codes)
+    ) %>%
+    pivot_wider(
+        names_from  = outcome.type,
+        values_from = c(n_codes, n_unique_codes),
+        names_sep   = "_",
+        values_fill = 0
+    )
+# Same big df as above but with the pivot wider, think
+# I'm also going to add just the case statust 1/0 for each here
+demo_adj_patient_out <- 
+    adjust_patient_out %>%
+    left_join(all_demographics_data_df, by = "FID", relationship = "many-to-many") %>%
+    left_join(all_medical_history_shape_features_df, by = "FID", relationship = "many-to-many")
+# Just merging all vars together
+all_patient_data_df <- 
+    all_patient_outcomes_df %>%
+    mutate(
+        n_codes = ifelse(is.na(n_codes), 0, n_codes), 
+        n_unique_codes = ifelse(is.na(n_unique_codes), 0, n_unique_codes), 
+        case = as.integer(case_control_status == "case")
+    ) %>%
+    left_join(
+        all_demographics_data_df,
+        by = "FID",
+        relationship = "many-to-many"
+    ) %>%
+    # Was only focusing on total_codes just to play around but will see what the unique look like
+    left_join(
+        all_medical_history_shape_features_df %>% 
+        filter(history_metric == "total_codes") %>%
+        rename(total_n_codes = n_codes),
+        by = "FID",
+        relationship = "many-to-many"
+    )
+# print columns
+all_patient_data_df %>% head() %>% kable()
 ```
 
 ## Parameter Comparisons

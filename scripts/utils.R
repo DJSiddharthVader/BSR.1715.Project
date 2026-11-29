@@ -684,3 +684,43 @@ load_all_patient_history_features <- function(force_redo=FALSE, ...){
     )
 }
 
+############################################################
+# Combine all demographics + outcomes + features into tidy data
+############################################################
+tidy_combine_outcomes_and_features <- function(
+    all_demographics_data_df,
+    all_patient_outcomes_df,
+    all_medical_history_shape_features_df){
+    # Joint everything by patient
+    all_demographics_data_df %>%
+    inner_join(
+        all_medical_history_shape_features_df,
+        relationship='many-to-many',
+        by='FID'
+    ) %>%
+    # add SUD and AUD to featurses table so it can be used as model predictors and outcomes
+    inner_join(
+        all_patient_outcomes_df %>% 
+        select(FID, outcome.type, case_control_status) %>% 
+        filter(outcome.type %in% c('Alcohol_UD', 'Substance_UD')) %>%
+        pivot_wider(names_from=outcome.type, values_from=case_control_status),
+        relationship='many-to-many',
+        by='FID'
+    ) %>% 
+    # now join all outcomes
+    inner_join(
+        all_patient_outcomes_df,
+        suffix=c('.feature', '.outcome'),
+        relationship='many-to-many',
+        by='FID'
+    ) %>%
+    # make every row a full nested tibble that can be cleanly run with a liner model
+    nest(
+        dataset=
+            -c(
+               outcome.type,
+               history_metric,
+            )
+    )
+}
+
