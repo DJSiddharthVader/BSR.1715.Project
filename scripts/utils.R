@@ -86,8 +86,21 @@ check_cached_results <- function(
     }
 }
 
+factorize_and_translate <- function(values_to_factorize, translation_key){
+    pmap(
+        .l=values_to_factorize, # column in mutate call
+        .f=~ 
+            ifelse(
+                .x %in% names(translation_key),
+                translation_key[[.x]],
+                .x
+            )
+    ) %>%
+    factor(levels=unname(unlist(translation_key))) # factor levels are same as list order of key
+}
+
 ############################################################
-# Load patient demographics + histories
+# Clean patient demographics
 ############################################################
 clean_demographics_data <- function() {
     DEMOGRAPHICS_FILE %>%
@@ -166,6 +179,44 @@ clean_demographics_data <- function() {
     )
 }
 
+factorize_demographics_data <- function(demographics_df) {
+    demographics_df %>% 
+    mutate(
+        gender=
+            factorize_and_translate(
+                values_to_factorize=list(gender), 
+                translation_key=list('F'='Female', 'M'='Male', 'I'='Intersex', 'U'='Unknown')
+            ),
+        is_religious=
+            factorize_and_translate(
+                values_to_factorize=list(as.character(is_religious)),  # numeric 0/1
+                translation_key=list('0'='not religious', '1'='religious')
+            ),
+        is_married=
+            factorize_and_translate(
+                values_to_factorize=list(as.character(is_married)),  # numeric 0/1
+                translation_key=list('0'='not married', '1'='married')
+            ),
+        is_relationship=
+            factorize_and_translate(
+                values_to_factorize=list(as.character(is_relationship)),  # numeric 0/1
+                translation_key=list('0'='single', '1'='serious partner')
+            ),
+        is_deceased=
+            factorize_and_translate(
+                values_to_factorize=list(as.character(is_deceased)),  # bool
+                translation_key=list('FALSE'='Alive', 'TRUE'='Deceased')
+            ),
+        is_cisgender=
+            factorize_and_translate(
+                values_to_factorize=list(as.character(is_cisgender)),  # bool
+                translation_key=list('TRUE'='cisgender', 'FALSE'='not cisgender')
+            ),
+        # unify different unknowns
+        ethnicity=ifelse(str_detect(ethnicity, 'UNKNOWN'), 'Unknown', ethnicity) %>% factor()
+    )
+}
+
 load_demographics_data <- function(force_redo=FALSE, ...) {
     check_cached_results(
         results_file=CLEAN_DEMOGRAPHICS_DATA_FILE,
@@ -189,6 +240,9 @@ load_demographics_data <- function(force_redo=FALSE, ...) {
     )
 }
 
+############################################################
+# Load all patient histories
+############################################################
 clean_encounter_diagnosis <- function() {
     ENCOUNTER_DIAGNOSIS_FILE %>% 
     read_delim(
@@ -307,7 +361,7 @@ load_all_patient_histories <- function(force_redo=FALSE, ...){
 }
 
 ############################################################
-# Compute patient outcomes
+# Define patient outcomes from ICD code histories
 ############################################################
 load_ICD_Phenotype_Mappings <- function(){
     SI_codes <- 
@@ -497,7 +551,7 @@ load_all_patient_outcomes <- function(force_redo=FALSE, ...){
 }
 
 ############################################################
-# Featurize Patient Medical Histories
+# Compute patient-level "shape" features from ICD code histories
 ############################################################
 compute_cummulative_code_history <- function(patient_codes){
     history_start  <- min(patient_codes$encounter_date)                  

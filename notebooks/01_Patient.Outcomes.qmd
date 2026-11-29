@@ -19,9 +19,7 @@ Load clean demographics data
 demographics_df <- 
     load_demographics_data(force_redo=FALSE)
 # print rows for investigating
-demographics_df %>% 
-    head() %>% 
-    kable()
+demographics_df %>% head() %>% kable()
 ```
 Plot individual distributions for all `r nrow(demographics_df)` patients with no missing data.
 ```{r plot_demographics, fig.dims=c(6, 8)}
