@@ -12,9 +12,11 @@ demo <- fread("~/Desktop/BSR.1715/clean.patient.demograhics.tsv")
 history_ft <- fread("~/Desktop/BSR.1715/clean.patient.history.features.tsv")
 patient_outcomes <- fread("~/Desktop/BSR.1715/clean.patient.outcomes.tsv")
 
+# Was only focusing on total_codes just to play around but will see what the unique look like
 total_codes_history <- history_ft %>% filter(history_metric == "total_codes") %>%
     rename(total_n_codes = n_codes)
 
+# Just merging all vars together
 total_merged <- patient_outcomes %>%
                   mutate(n_codes = ifelse(is.na(n_codes), 0, n_codes), 
                          n_unique_codes = ifelse(is.na(n_unique_codes), 0, n_unique_codes), 
@@ -23,7 +25,8 @@ total_merged <- patient_outcomes %>%
                   left_join(total_codes_history, 
                             by = "FID", relationship = "many-to-many")
 
-
+# Here adjusting patient out come so it's easier to compare like prior infor of 
+# if someone in SUD or Alc_UD group etc
 adjust_patient_out <- patient_outcomes %>%
                         select(FID, outcome.type, n_codes, n_unique_codes) %>%
                         mutate(n_codes = ifelse(is.na(n_codes), 0, n_codes), 
@@ -35,7 +38,7 @@ adjust_patient_out <- patient_outcomes %>%
                           values_fill = 0
                         )
 
-
+# Simple LM
 linear_model <- function(df, outcome, ..., family = gaussian()) {
     outcome    <- as_name(enquo(outcome))
     predictors <- vapply(enquos(...), as_label, character(1))
@@ -47,7 +50,7 @@ linear_model <- function(df, outcome, ..., family = gaussian()) {
     glm(f, data = df)
 }
 
-
+# Mixed effects model
 mixed_effects <- function(df, outcome, ..., REML = TRUE) {
   outcome    <- as_name(enquo(outcome))
   predictors <- vapply(enquos(...),
@@ -61,6 +64,7 @@ mixed_effects <- function(df, outcome, ..., REML = TRUE) {
   lmer(f, data = df, REML = REML)
 }
 
+# This I feel like 
 plot_coefs <- function(model, exponentiate = FALSE, drop_intercept = TRUE) {
   d <- tidy(model, conf.int = TRUE, exponentiate = exponentiate)
   if (drop_intercept) d <- d[d$term != "(Intercept)", ]
@@ -106,7 +110,10 @@ plot_resid <- function(model) {
 
 
 #---------Linear + Mixed Models
-
+# Literally was just switching stuff around here
+# Feel like  obvious ones demo --> SI + gender vs SA + gender
+# all formatted for + , but also SA ~ Alc_UD * gender 
+         
 simp <- linear_model(total_merged, case, gender)
 summary(simp)
 
@@ -115,7 +122,9 @@ linear_model(total_merged, n_codes, gender)
 mixed_effects(total_merged, case, gender, (1 | FID))
 
 #--------------------
-
+# Same big df as above but with the pivot wider, think
+# I'm also going to add just the case statust 1/0 for each here
+         
 demo_adj_patient_out <- adjust_patient_out %>%
   left_join(demo, by = "FID", relationship = "many-to-many") %>%
   left_join(total_codes_history, by = "FID", relationship = "many-to-many")
@@ -126,7 +135,9 @@ simp <- linear_model(demo_adj_patient_out, n_codes_SI, n_codes_Alcohol_UD, gende
 summary(simp)
 
 #---------------------- Bayesian Things
-
+# This just using flat priors and 
+# to do like if alc --> sa? 
+         
 d <- adjust_patient_out |>
   mutate(AUD = n_codes_Alcohol_UD > 0,
          SI  = n_codes_SI > 0)
