@@ -8,7 +8,11 @@ r_version = "4.5"
 # The alias is only used in this file if you want to specifically require a dependency to come from a certain repository.
 # Example: { alias = "PPM", url = "https://packagemanager.posit.co/cran/latest" },
 repositories = [
-        {alias = "PPM", url = "https://packagemanager.posit.co/cran/latest"},
+    {alias = "PPM", url = "https://packagemanager.posit.co/cran/latest"},
+    {alias = "Bioc", url = "https://bioconductor.org/packages/3.22/bioc" },
+    {alias = "BiocExp", url = "https://bioconductor.org/packages/3.22/data/experiment" },
+    {alias = "BiocAnn", url = "https://bioconductor.org/packages/3.22/data/annotation" },
+    {alias = "BiocWkfl", url = "https://bioconductor.org/packages/3.22/workflows" }
 ]
 
 # A list of packages to install and any additional configuration
@@ -32,4 +36,5 @@ dependencies = [
     "lubridate",
     "cowplot",
     "ggh4x",
+    "variancePartition",
 ]

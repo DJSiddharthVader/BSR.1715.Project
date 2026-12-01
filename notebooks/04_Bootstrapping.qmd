@@ -5,6 +5,39 @@ date: "`r Sys.Date()`"
 
 {{< include _imports.qmd >}} 
 
+## Underlying Structure
+
+First we want to see how correlated demograpghics, outcomes and medical histories are across patients, are there any underlying relationships in the DGP or in just our random sample that exist already.
+So we simply just plot the correlations of everything together
+```{r plot_feature_correlations}
+# get feature correlations
+correlation_df <- 
+    load_feature_correlations(
+        force_redo=TRUE,
+        all_patient_data_df=all_patient_data_df
+    )
+# make heatmpas
+correlation_df %>%
+    ggplot(
+        data = .,
+        aes(
+            x=Feature.X,
+            y=Feature.Y,
+            fill=correlation
+        )
+    ) +
+    geom_tile() +
+    geom_text(
+        aes(label=scales::number(correlation, accuracy=0.01)),
+        color='white',
+        size=2
+    ) +
+    facet_wrap(~ history_metric, nrow=1) +
+    make_ggtheme() + 
+    theme(
+        axis.line=element_blank(),
+        axis.title=element_blank(),
+        axis.text.x=element_text(angle=45, hjust=1, vjust=1)
 First we load + combine all the clean data and nest it, so we have a nested tibble, where each row represents a single dataset (features + 1 outcome) for bootstrapping.
 Now we can combine these tables so we have patient demographics + outcomes + medical history features all together
 ```{r load_and_combine_clean_data}
