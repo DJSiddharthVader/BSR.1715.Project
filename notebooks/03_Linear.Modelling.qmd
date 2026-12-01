@@ -54,7 +54,7 @@ null_fit_SA <- glm(case ~ 1, data = SA_outcome, family = binomial())
 null_fit_SI <- glm(case ~ 1, data = SI_outcome, family = binomial())
 
 fit_SA_alc <- linear_model(SA_outcome, case, Alcohol_UD, family = binomial())
-fit_SA_gender_alc <- linear_model(SA_outcome, case, Alcohol_UD * gender, family = binomial())
+fit_SA_gender_alc <- linear_model(SA_outcome, case, Alcohol_UD , gender, family = binomial())
 fit_SA_gender_alc_2 <- linear_model(SA_outcome, case, Alcohol_UD * gender, family = binomial())
 fit_SA_gender_alc_sub <- linear_model(SA_outcome, case, gender, Alcohol_UD, Substance_UD, family = binomial())
 fit_SA_gender_alc_subc_2 <-  linear_model(SA_outcome, case, gender * Alcohol_UD, Substance_UD, family = binomial())
