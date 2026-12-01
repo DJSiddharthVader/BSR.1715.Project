@@ -25,7 +25,7 @@ So with this cumulative code counts (total or unique) we can compute several fea
  - `shannon_entropy`:      see linked notes below
  - `burstiness`:           see linked notes below
 
-![Diagram ilusttrating how each patient's medical history is summarized into a set of per-patient features for downstream analysis. The implementation is in `./scripts/utils.R'`. Generated with duckduckgo.ai](notebooks/images/02_how.history.shape.features.are.calculated.png){width=100%}
+![Diagram ilusttrating how each patient's medical history is summarized into a set of per-patient features for downstream analysis. The implementation is in `./scripts/utils.R'`. Generated with duckduckgo.ai](images/02_how.history.shape.features.are.calculated.png){width=100%}
 
 There are some more basic features like "length", "total nunber of codes" etc. which can calibrate our "confidence"/data richness per patient and more "shape-like" features that have richer interpretations, see further notes [here](https://docs.google.com/document/d/1cLN_i3Gwpaw1JAnrSIQBvaNd5htuucYVKfBv-OQY-Oc/edit?usp=sharing)
 
