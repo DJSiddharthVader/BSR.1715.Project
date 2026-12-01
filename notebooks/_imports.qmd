@@ -18,4 +18,21 @@ library(here)
 source(here('scripts', 'basic_imports.R'))
 library(knitr) # for kable rendering
 ```
+First we load + combine all the clean data and nest it, so we have a nested tibble, where each row represents a single dataset (features + 1 outcome).
+So every row is a complete dataset with all feautres + the outcome, for each outcome and history feature metric (total vs unique).
 Note that we filter out paitents with more > `MAX_CODES_INCLUSION_THRESHOLD` total codes in their history (< 1%). 
+```{r load_and_combine_clean_data}
+# all the data we need, nested per row for testing different definitons/params/metrics
+all_patient_data_df <- 
+    tidy_combine_outcomes_and_features(
+        all_demographics_data_df=load_demographics_data(force_redo=FALSE),
+        all_patient_outcomes_df=load_all_patient_outcomes(force_redo=FALSE),
+        all_medical_history_shape_features_df=load_all_patient_history_features(force_redo=FALSE)
+    )
+# print example rows of the first modelling dataset
+all_patient_data_df %>% 
+    {.$dataset[[1]]} %>% 
+    head(2) %>% 
+    t() %>% 
+    knitr::kable(col.names=c('Column Names', 'Example Row 1', 'Example Row 2'))
+```

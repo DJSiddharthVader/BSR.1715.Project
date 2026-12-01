@@ -7,19 +7,17 @@ title: Patient Demographics and Outcomes
 ## Dataset
 
 The dataset is for patients part of the Mt. Sinai Millions (MSM) cohort, for each patient we have some demographic information and their "medical history".
+
 The medical history is the list of ICD codes (specifiyng diagnoses) assigned to a patient by a doctor during a hospital visit for all recorded vists for that patient. So for every visit recorded we have the set of ICD codes assigned. 
+
 We will turn this long-form medical history into a set of descriptive features for each patient that are better suited to linear modelling where patients are independent data points.
+
 We also use the medical history to define the outcome we are studying for each patient and whether they experience SI, Broad SA or Narrow SA.
 
-## Plot Patient Demographics
+We then combine everything tidily and nest to separate different outcomes/metrics
 
-Load clean demographics data
-```{r load_data}
-# all_combined_data <- load_all_combined_data(force_redo=FALSE)
-demographics_df <- 
-    load_demographics_data(force_redo=FALSE)
-# print rows for investigating
-demographics_df %>% head() %>% kable()
+```{r get_demographics_data}
+demographics_df <- all_patient_data_df$dataset[[1]]
 ```
 Plot individual distributions for all `r nrow(demographics_df)` patients with no missing data.
 ```{r plot_demographics, fig.dims=c(6, 8)}
@@ -146,24 +144,20 @@ The definitions of these "infered" binary outcomes are:
 
 ## Plot Case/Control Frequencies Across Outcomes
 
-Now we can load the outcomes and plot their frequencies against our demogrpahics and our co-morbidities
-```{r load_outcome_data}
-all_patient_outcomes_df <- 
-    load_all_patient_outcomes(force_redo=FALSE)
-all_patient_outcomes_df %>%
-    filter(outcome.type == 'SI') %>% 
-    group_by(case_control_status) %>% 
-    slice_head(n=4) %>% 
-    ungroup() %>% 
-    kable()
+```{r get_outcome_data}
+direct_outcomes <- unique(load_ICD_Phenotype_Mappings()$outcome.type)
+all_patient_outcomes <- 
+    all_patient_data_df %>% 
+    filter(history_metric == 'total_codes') %>% 
+    unnest(dataset) %>% 
+    mutate(outcome.definition=ifelse(outcome.type %in% direct_outcomes, 'direct', 'inferred'))
 ```
+
+Now we can load the outcomes and plot their frequencies against our demogrpahics and our co-morbidities.
 Now we can plot Case/Control frequencies for each outcome
 ```{r plot_outcome_frequencies, fig.dims=c(4,8)}
-direct_outcomes <- unique(load_ICD_Phenotype_Mappings()$outcome.type)
-# all_patient_outcomes_df
-all_patient_outcomes_df %>% 
-    select(FID, outcome.type, case_control_status) %>%
-    mutate(outcome.definition=ifelse(outcome.type %in% direct_outcomes, 'direct', 'inferred')) %>% 
+all_patient_outcomes %>%
+    select(FID, outcome.definition, outcome.type, case_control_status) %>%
     group_by(
         outcome.definition,
         outcome.type,

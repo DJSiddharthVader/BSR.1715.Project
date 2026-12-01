@@ -29,20 +29,29 @@ There are some more basic features like "length", "total nunber of codes" etc. w
 
 ## Plotting History-derived Features
 
-Now we can load the shape features derived from each patient's code history across all patients
-```{r load_history_shape_features}
-all_medical_history_shape_features_df <- 
-    load_all_patient_history_features(force_redo=FALSE)
-all_medical_history_shape_features_df %>% head() %>% kable()
-```
 Now we can plot the "basic" features and the more "complex" features
 ```{r plot_history_shape_features}
 #| fig-width: 10
 #| fig-height: 6
 
-all_medical_history_shape_features_df %>%
+# all_patient_data_df %>% unnest(dataset) %>% colnames() %>% paste0(collapse='", "')
+all_patient_data_df %>%
+    filter(outcome.type == 'SI') %>% # arbirary, just need 1 outcome only
+    unnest(dataset) %>% 
+    select(
+        history_metric,
+        n_codes.feature, 
+        n_visits,
+        mean_codes_per_visit,
+        history_length,
+        code_frequency,
+        normalized_mean_time,
+        KS_vs_uniform,
+        shannon_entropy,
+        burstiness
+    ) %>% 
     pivot_longer(
-        -c(FID, history_metric),
+        -c(history_metric),
         names_to='history_shape_feature',
         values_to='value'
     ) %>%  
@@ -60,6 +69,7 @@ all_medical_history_shape_features_df %>%
                 .default='basic'
             )
     ) %>% 
+    filter(!is.na(value), !is.nan(value)) %>% 
     {
         ggplot(
             data=.,
