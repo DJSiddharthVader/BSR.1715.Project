@@ -3,4 +3,8 @@ Rplots.pdf
 /misc/
 /reports/
 /.quarto/
+site_libs/
 **/*.quarto_ipynb
+*.html
+*.rmarkdown
+/notebooks/*_files/
