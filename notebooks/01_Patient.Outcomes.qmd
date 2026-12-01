@@ -122,24 +122,24 @@ Each of these combinations excludes some set of samples to make the case/control
 
 The definitions of these "infered" binary outcomes are:
 
-| Outcome Type  | Description               | Case/Control | SI  | Broad_SA | Narrow_SA |
-|:--------------|:--------------------------|:-------------|:---:|:--------:|:---------:|
-| `any_ICD`     | any ideation or action    | control      | [ ] | [ ]      | [ ]       |
-|               |                           | case         | [x] | [x]      | [x]       |
-| `only_SI`     | Only Ideation no action   | control      | [ ] | [ ]      | [ ]       |
-|               |                           | case         | [x] | [ ]      | [ ]       |
-| `only_Narrow` | only narrow action        | control      | [ ] | [ ]      | [ ]       |
-|               |                           | case         | [ ] | [ ]      | [x]       |
-| `all_ICD`     | thoughts and all actions  | control      | [ ] | [ ]      | [ ]       |
-|               |                           | case         | [x] | [x]      | [x]       |
-| `only_Action` | No Ideation before action | control      | [ ] | [ ]      | [ ]       |
-|               |                           | case         | [ ] | [x]      | [ ]       |
-|               |                           |              | [ ] | [ ]      | [x]       |
-|               |                           |              | [ ] | [x]      | [ ]       |
-| `both_SASI`   | thoughts and action       | control      | [ ] | [ ]      | [ ]       |
-|               |                           | case         | [x] | [x]      | [ ]       |
-|               |                           |              | [x] | [ ]      | [x]       |
-|               |                           |              | [x] | [x]      | [x]       |
+| Outcome Type  | Description                 | Case/Control | SI  | Broad_SA | Narrow_SA |
+|:--------------|:----------------------------|:-------------|:---:|:--------:|:---------:|
+| `any_ICD`     | Thoughts and/or Action(s)   | control      | [ ] | [ ]      | [ ]       |
+|               |                             | case         | [x] | [x]      | [x]       |
+| `only_SI`     | Only Thoughts, no Action(s) | control      | [ ] | [ ]      | [ ]       |
+|               |                             | case         | [x] | [ ]      | [ ]       |
+| `only_Narrow` | Only Narrow Action          | control      | [ ] | [ ]      | [ ]       |
+|               |                             | case         | [ ] | [ ]      | [x]       |
+| `all_ICD`     | Thoughts and both Actions   | control      | [ ] | [ ]      | [ ]       |
+|               |                             | case         | [x] | [x]      | [x]       |
+| `only_Action` | No Thoughts, Only Action    | control      | [ ] | [ ]      | [ ]       |
+|               |                             | case         | [ ] | [x]      | [ ]       |
+|               |                             |              | [ ] | [ ]      | [x]       |
+|               |                             |              | [ ] | [x]      | [ ]       |
+| `both_SASI`   | Thoughts and Action(s)      | control      | [ ] | [ ]      | [ ]       |
+|               |                             | case         | [x] | [x]      | [ ]       |
+|               |                             |              | [x] | [ ]      | [x]       |
+|               |                             |              | [x] | [x]      | [x]       |
 : How we defined the "inferred" outcomes 
 
 ## Plot Case/Control Frequencies Across Outcomes
