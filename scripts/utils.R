@@ -628,10 +628,10 @@ featurize_patient_history <- function(patient_codes, ...){
         # when in history most codes were assigned
         normalized_mean_time = sum(p_i * u_i),     
         # how diff CC curve is from constant
-        KS_vs_uniform = max(abs((C_i / N) - u_i)), 
+        ks_vs_uniform = max(abs((c_i / n) - u_i)), 
         # normalized by log(n_visists)
         shannon_entropy = (-1 / log(n()) * sum(p_i * log(p_i))), 
-        # whether codes are assigned in "Bursts" or not
+        # whether codes are assigned in "bursts" or not
         burstiness = (sd(w_i) - mean(w_i)) / (sd(w_i) + mean(w_i))
         # are codes accelearting or decelerating in acucmulation
         # acceleration =

@@ -1,11 +1,12 @@
-PROJECT_ROOT                    <- here()                       
-# Raw data                        
-RAW_MSM_DATA_DIR                <- here("msm.data")             
-ENCOUNTER_DIAGNOSIS_FILE        <- file.path(RAW_MSM_DATA_DIR, "Encounter_Diagnosis.txt")
-PROBLEMS_FILE                   <- file.path(RAW_MSM_DATA_DIR, "Problem_List.txt")
-MEDICAL_HISTORY_FILE            <- file.path(RAW_MSM_DATA_DIR, "Medical_History.txt")
-DEMOGRAPHICS_FILE               <- file.path(RAW_MSM_DATA_DIR, "Demographics.txt")
-PATIENT_COVARIATES_DATA_FILE    <-  "/sc/arion/projects/MSM/data/phenotypes/2025-07-08/SINAI-Million-BioMe1_Freeze_One.covariates.tsv"
+PROJECT_ROOT                        <- here() 
+# Raw data                                                                                            
+RAW_MSM_DATA_DIR                    <- here("msm.data") 
+ENCOUNTER_DIAGNOSIS_FILE            <- file.path(RAW_MSM_DATA_DIR, "Encounter_Diagnosis.txt")
+PROBLEMS_FILE                       <- file.path(RAW_MSM_DATA_DIR, "Problem_List.txt")
+MEDICAL_HISTORY_FILE                <- file.path(RAW_MSM_DATA_DIR, "Medical_History.txt")
+DEMOGRAPHICS_FILE                   <- file.path(RAW_MSM_DATA_DIR, "Demographics.txt")
+PATIENT_COVARIATES_DATA_FILE        <- "/sc/arion/projects/MSM/data/phenotypes/2025-07-08/SINAI-Million-BioMe1_Freeze_One.covariates.tsv" 
+# SA Codes 
 DATA_DIR                            <- here("data")
 BROAD_SA_CODES_FILE                 <- file.path(DATA_DIR, 'broad_sa_ICD.txt')
 NARROW_SA_CODES_FILE                <- file.path(DATA_DIR, 'narrow_sa_ICD.txt')

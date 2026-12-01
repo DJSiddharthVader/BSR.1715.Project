@@ -7,6 +7,9 @@ authors:
     - "Siddharth Reed"
 ---
 
+- [Github](https://github.com/DJSiddharthVader/BSR.1715.Project)
+- [Final Slides](https://docs.google.com/presentation/d/1zPBpp3GLohahoVr9FF79WM1B-PJWRu848aX6LU-dQ3U/edit?slide=id.p#slide=id.p)
+
 For this project we examine the Mt. Sinai Millions Cohort, investigating patients experiences with Suicidal Ideation and/or Actions.
 Here are the steps in our analysis for clean + investigating + interpreting the data:
 
