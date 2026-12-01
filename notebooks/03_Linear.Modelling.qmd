@@ -7,6 +7,268 @@ date: "`r Sys.Date()`"
 
 ## Basic Model Setup
 
+```{r combine_clean_data_upd}
+# Code important outcome types
+outcome_types_care <- c("Alcohol_UD", "Narrow_SA", "SI", "all_ICD", "Substance_UD", "both_SASI")
+small_gender_groups <- c("Intersex", "Unknown")
+
+# Read in cleaned up data + 
+# Pull in all patient data across outcome types
+all_patient_data_df <- 
+  tidy_combine_outcomes_and_features(
+    all_demographics_data_df=load_demographics_data(force_redo=FALSE),
+    all_patient_outcomes_df=load_all_patient_outcomes(force_redo=FALSE),
+    all_medical_history_shape_features_df=load_all_patient_history_features(force_redo=FALSE)
+  ) %>% filter(history_metric == "total_codes", 
+               outcome.type %in% outcome_types_care) 
+
+SA_outcome <- (all_patient_data_df %>% filter(outcome.type == "Narrow_SA"))[[3]][[1]] %>%
+                      filter(gender %notin% small_gender_groups) %>%
+                      mutate(case = as.factor(as.integer(case_control_status == "case")), 
+                           age_c = current_age - mean(current_age, na.rm = TRUE))
+
+SI_outcome <- (all_patient_data_df %>% filter(outcome.type == "SI"))[[3]][[1]] %>%
+                  filter(gender %notin% small_gender_groups) %>%
+                   mutate(case = as.factor(as.integer(case_control_status == "case")), 
+                          age_c = current_age - mean(current_age, na.rm = TRUE))
+
+```
+
+```{r plot_burstiness}
+flat_df <- all_patient_data_df %>%
+  filter(history_metric == "total_codes") %>% 
+  mutate(dataset = purrr::map(dataset, ~ dplyr::select(.x, -dplyr::any_of(c("outcome.type", "history_metric"))))) %>%
+  unnest(cols = dataset) %>%
+  mutate(case = as.integer(case_control_status == "case"))
+
+# Depicting how history feature work with case control groups
+history_ft_trends(flat_df, burstiness, shannon_entropy, case, facet = outcome.type)
+
+remove(flat_df)
+```
+
+```{r glm_modeling}
+
+# Our null models
+null_fit_SA <- glm(case ~ 1, data = SA_outcome, family = binomial())
+null_fit_SI <- glm(case ~ 1, data = SI_outcome, family = binomial())
+
+fit_SA_alc <- linear_model(SA_outcome, case, Alcohol_UD, family = binomial())
+fit_SA_gender_alc <- linear_model(SA_outcome, case, Alcohol_UD * gender, family = binomial())
+fit_SA_gender_alc_2 <- linear_model(SA_outcome, case, Alcohol_UD * gender, family = binomial())
+fit_SA_gender_alc_sub <- linear_model(SA_outcome, case, gender, Alcohol_UD, Substance_UD, family = binomial())
+fit_SA_gender_alc_subc_2 <-  linear_model(SA_outcome, case, gender * Alcohol_UD, Substance_UD, family = binomial())
+fit_SA_gender_alc_sub_3 <-  linear_model(SA_outcome, case, gender * Alcohol_UD * Substance_UD, family = binomial())
+
+fit_SI_alc <- linear_model(SI_outcome, case, Alcohol_UD, family = binomial())
+fit_SI_gender_alc <- linear_model(SI_outcome, case, Alcohol_UD , gender, family = binomial())
+fit_SI_gender_alc_2 <- linear_model(SI_outcome, case, Alcohol_UD * gender, family = binomial())
+fit_SI_gender_alc_sub <- linear_model(SI_outcome, case, gender, Alcohol_UD, Substance_UD, family = binomial())
+fit_SI_gender_alc_subc_2 <-  linear_model(SI_outcome, case, gender * Alcohol_UD, Substance_UD, family = binomial())
+fit_SI_gender_alc_sub_3 <-  linear_model(SI_outcome, case, gender * Alcohol_UD * Substance_UD, family = binomial())
+
+summary(fit_SA_alc)
+summary(fit_SA_gender_alc)
+summary(fit_SA_gender_alc_sub)
+
+anova(fit_SA_alc, fit_SA_gender_alc)
+anova(fit_SA_gender_alc, fit_SA_gender_alc_sub)
+
+summary(fit_SI_alc)
+summary(fit_SI_gender_alc)
+summary(fit_SI_gender_alc_sub)
+
+anova(fit_SI_alc, fit_SI_gender_alc)
+anova(fit_SI_gender_alc, fit_SI_gender_alc_sub)
+
+
+AIC(null_fit_SI, fit_SI_alc, fit_SI_gender_alc, fit_SI_gender_alc_2, fit_SI_gender_alc_sub, fit_SI_gender_alc_sub_2, fit_SI_gender_alc_sub_3)
+BIC(null_fit_SI, fit_SI_alc, fit_SI_mar_gen, fit_SI_gender_alc_2, fit_SI_gender_alc_sub, fit_SI_gender_alc_sub_2, fit_SI_gender_alc_sub_3)
+
+##################
+# SA/SI + Relationship +/- Gender +/- Age
+fit_SA_mar <- linear_model(SA_outcome, case, is_married, family = binomial())
+fit_SA_mar_gen <- linear_model(SA_outcome, case, is_married, gender, family = binomial())
+fit_SA_mar_gen_2 <- linear_model(SA_outcome, case, is_married * gender, family = binomial())
+fit_SA_mar_gen_age <- linear_model(SA_outcome, case, is_married, age_c, gender, family = binomial())
+fit_SA_mar_gen_age_2 <-  linear_model(SA_outcome, case, is_married * gender, age_c, family = binomial())
+fit_SA_mar_gen_age_3 <-  linear_model(SA_outcome, case, is_married * age_c * gender, family = binomial())
+
+fit_SI_mar <- linear_model(SI_outcome, case, is_married, family = binomial())
+fit_SI_mar_gen <- linear_model(SI_outcome, case, is_married, gender, family = binomial())
+fit_SI_mar_gen_2 <- linear_model(SI_outcome, case, is_married * gender, family = binomial())
+fit_SI_mar_gen_age <- linear_model(SI_outcome, case, is_married, age_c, gender, family = binomial())
+fit_SI_mar_gen_age_2 <-  linear_model(SI_outcome, case, is_married * gender, age_c, family = binomial())
+fit_SI_mar_gen_age_3 <-  linear_model(SI_outcome, case, is_married * age_c * gender, family = binomial())
+
+summary(fit_SA_mar)
+summary(fit_SA_mar_gen)
+summary(fit_SA_mar_gen_age)
+
+anova(fit_SA_mar, fit_SA_mar_gen)
+anova(fit_SA_mar_gen, fit_SA_mar_gen_age)
+
+summary(fit_SI_mar)
+summary(fit_SI_mar_gen)
+summary(fit_SI_mar_gen_age)
+
+AIC(null_fit_SI, fit_SI_mar, fit_SI_mar_gen, fit_SI_mar_gen_2, fit_SI_mar_gen_age, fit_SI_mar_gen_age_2, fit_SI_mar_gen_age_3)
+BIC(null_fit_SI, fit_SI_mar, fit_SI_mar_gen, fit_SI_mar_gen_2, fit_SI_mar_gen_age, fit_SI_mar_gen_age_2, fit_SI_mar_gen_age_3)
+
+anova(fit_SI_mar, fit_SI_mar_gen)
+anova(fit_SI_mar_gen, fit_SI_mar_gen_age)
+
+##################
+# SA/SI + Burstiness +/- Shannon_Ent
+# Filtering out outliers
+quantile(SA_outcome$n_codes.feature, probs = c(0.10, 0.50, 0.90))
+quantile(SI_outcome$n_codes.feature, probs = c(0.10, 0.50, 0.90))
+         
+SA_outcome_bursty <- SA_outcome %>% 
+                        filter(n_codes.feature < 2452.9)
+SI_outcome_bursty <- SI_outcome %>%
+                        filter(n_codes.feature < 2452.9)
+##################
+null_fit_SA_b <- glm(case ~ 1, data = SA_outcome_bursty, family = binomial())
+null_fit_SI_b <- glm(case ~ 1, data = SI_outcome_bursty, family = binomial())
+##################
+fit_SA_burst <- linear_model(SA_outcome_bursty, case, burstiness, family = binomial())
+fit_SA_burst_shannon <- linear_model(SA_outcome_bursty, case, burstiness, shannon_entropy, family = binomial())
+
+summary(fit_SA_burst)
+summary(fit_SA_burst_shannon)
+
+anova(fit_SA_burst, fit_SA_burst_shannon)
+
+fit_SI_burst <- linear_model(SI_outcome_bursty, case, burstiness, family = binomial())
+fit_SI_burst_shannon <- linear_model(SI_outcome_bursty, case, burstiness, shannon_entropy, family = binomial())
+
+summary(fit_SI_burst)
+summary(fit_SI_burst_shannon)
+
+anova(fit_SI_burst, fit_SI_burst_shannon)
+
+```
+
+```{r aic_plots}
+
+# Just quickly filled out a csv with outputs
+aics <- fread("AIC.csv")
+
+# Shift with models you're curious about
+ggplot((aics %>% filter(cat == "Alcohol UD")), aes(x = formula, y = aic, fill = outcome)) +
+  geom_col(width = 0.7) +
+  geom_text(aes(label = aic), vjust = -0.4, size = 3.5) +
+  facet_wrap(~outcome, scales = "free_x") +
+  labs(x = "Model formula", y = "AIC", fill = "Outcome",
+       title = "AIC by model formula: SA vs SI") +
+  theme_minimal(base_size = 13) +
+  theme(axis.text.x = element_text(size = 8, angle = 45, hjust = 1, vjust = 1),
+        plot.margin = margin(10, 10, 10, 20))
+
+ggplot((aics %>% filter(cat == "Is_Married")), aes(x = formula, y = aic, fill = outcome)) +
+  geom_col(width = 0.7) +
+  geom_text(aes(label = aic), vjust = -0.4, size = 3.5) +
+  facet_wrap(~outcome, scales = "free_x") +
+  labs(x = "Model formula", y = "AIC", fill = "Outcome",
+       title = "AIC by model formula: SA vs SI") +
+  theme_minimal(base_size = 13) +
+  theme(axis.text.x = element_text(size = 8, angle = 45, hjust = 1, vjust = 1),
+        plot.margin = margin(10, 10, 10, 20))
+
+ggplot((aics %>% filter(cat == "Burstiness")), aes(x = formula, y = aic, fill = outcome)) +
+  geom_col(width = 0.7) +
+  geom_text(aes(label = aic), vjust = -0.4, size = 3.5) +
+  facet_wrap(~outcome, scales = "free_x") +
+  labs(x = "Model formula", y = "AIC", fill = "Outcome",
+       title = "AIC by model formula: SA vs SI") +
+  theme_minimal(base_size = 13) +
+  theme(axis.text.x = element_text(size = 8, angle = 45, hjust = 1, vjust = 1),
+        plot.margin = margin(10, 10, 10, 20))
+
+```
+```{r plotting_coefficients_best_models}
+# Best models weighing AIC + BIC + ANOVA results
+plot_coefs(fit_SA_gender_alc, exponentiate = TRUE)
+plot_coefs(fit_SI_gender_alc, exponentiate = TRUE)
+
+plot_coefs(fit_SA_mar_gen, exponentiate = TRUE)
+plot_coefs(fit_SI_mar_gen, exponentiate = TRUE)
+
+plot_coefs(fit_SA_burst, exponentiate = TRUE)
+plot_coefs(fit_SI_burst, exponentiate = TRUE)
+
+
+```
+
+```{r predicted_probs_example}
+#########################
+# Plotting predicted probs
+#########################
+age_center <- mean(SA_outcome$current_age, na.rm = TRUE) 
+grid <- expand.grid(
+  age_c = seq(quantile(SA_outcome$age_c, .01, na.rm = TRUE),
+        quantile(SA_outcome$age_c, .99, na.rm = TRUE), length.out = 50),
+  is_married = fit_SA_mar_gen_age$xlevels$is_married,
+  gender = fit_SA_mar_gen_age$xlevels$gender
+)
+
+p   <- predict(fit_SA_mar_gen_age, newdata = grid, type = "link", se.fit = TRUE)
+inv <- family(fit_SA_mar_gen_age)$linkinv
+grid <- grid %>%
+  mutate(prob = inv(p$fit),
+         lo   = inv(p$fit - 1.96 * p$se.fit),
+         hi   = inv(p$fit + 1.96 * p$se.fit), 
+         age  = age_c + age_center)
+
+ggplot(grid, aes(age, prob, color = gender)) +
+  facet_wrap(~is_married) +
+  geom_pointrange(aes(ymin = lo, ymax = hi),
+                  position = position_dodge(width = 0.4)) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(x = "Age", y = "Predicted probability of Narrow SA",
+       color = NULL) +
+  theme_minimal()
+
+```
+
+```{r bayes_prior_predicted}
+#########################
+# Bayesian Modeling
+#########################
+SA_outcome_bayes <- SA_outcome %>%
+                    mutate(case = as.numeric(as.character(case)),
+                           alc_case = as.integer(Alcohol_UD == "case"), 
+                           married_case = as.integer(is_married == "case"))
+
+SI_outcome_bayes <- SI_outcome %>%
+  mutate(case = as.numeric(as.character(case)),
+         alc_case = as.integer(Alcohol_UD == "case"), 
+         married_case = as.integer(is_married == "case"))
+
+
+sa_likelihood_given_alc <- bayes_priors(SA_outcome_bayes, case, alc_case)
+si_likelihood_given_alc <- bayes_priors(SI_outcome_bayes, case, alc_case)
+
+plot_OR_bayes(sa_likelihood_given_alc)
+plot_posterior_probability(sa_likelihood_given_alc)
+
+plot_OR_bayes(si_likelihood_given_alc)
+plot_posterior_probability(si_likelihood_given_alc)
+
+sa_likelihood_given_relationship <- bayes_priors(SA_outcome_bayes, case, married_case)
+si_likelihood_given_relationship <- bayes_priors(SI_outcome_bayes, case, married_case)
+
+plot_OR_bayes(sa_likelihood_given_relationship)
+plot_posterior_probability(sa_likelihood_given_relationship)
+
+plot_OR_bayes(si_likelihood_given_relationship)
+plot_posterior_probability(si_likelihood_given_relationship)
+
+
+```
+
+
 Now we can combine these tables so we have patient demographics + outcomes + medical history features all together
 ```{r combine_clean_data_lo}
 all_demographics_data_df              <- load_demographics_data(force_redo=FALSE)
