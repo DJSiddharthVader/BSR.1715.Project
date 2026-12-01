@@ -621,6 +621,20 @@ force_source = false
 dependencies = []
 
 [[packages]]
+name = "fontBitstreamVera"
+version = "0.1.1"
+source = { repository = "https://packagemanager.posit.co/cran/latest" }
+force_source = false
+dependencies = []
+
+[[packages]]
+name = "fontLiberation"
+version = "0.1.0"
+source = { repository = "https://packagemanager.posit.co/cran/latest" }
+force_source = false
+dependencies = []
+
+[[packages]]
 name = "fontawesome"
 version = "0.5.3"
 source = { repository = "https://packagemanager.posit.co/cran/latest" }
@@ -628,6 +642,16 @@ force_source = false
 dependencies = [
     { name = "rlang", requirement = "(>= 1.0.6)" },
     { name = "htmltools", requirement = "(>= 0.5.1.1)" },
+]
+
+[[packages]]
+name = "fontquiver"
+version = "0.2.1"
+source = { repository = "https://packagemanager.posit.co/cran/latest" }
+force_source = false
+dependencies = [
+    { name = "fontBitstreamVera", requirement = "(>= 0.1.0)" },
+    { name = "fontLiberation", requirement = "(>= 0.1.0)" },
 ]
 
 [[packages]]
@@ -757,6 +781,18 @@ dependencies = [
 ]
 
 [[packages]]
+name = "gdtools"
+version = "0.6.0"
+source = { repository = "https://packagemanager.posit.co/cran/latest" }
+force_source = false
+dependencies = [
+    { name = "fontquiver", requirement = "(>= 0.2.0)" },
+    "htmltools",
+    { name = "Rcpp", requirement = "(>= 0.12.16)" },
+    { name = "systemfonts", requirement = "(>= 1.3.1)" },
+]
+
+[[packages]]
 name = "generics"
 version = "0.1.4"
 source = { repository = "https://packagemanager.posit.co/cran/latest" }
@@ -777,6 +813,24 @@ dependencies = [
 ]
 
 [[packages]]
+name = "ggformula"
+version = "2.0.0"
+source = { repository = "https://packagemanager.posit.co/cran/latest" }
+force_source = false
+dependencies = [
+    { name = "ggplot2", requirement = "(>= 4.0)" },
+    "scales",
+    "ggiraph",
+    "ggridges",
+    { name = "mosaicCore", requirement = "(>= 0.7.0)" },
+    "rlang",
+    "tibble",
+    "stringr",
+    "labelled",
+    "cli",
+]
+
+[[packages]]
 name = "ggh4x"
 version = "0.3.1"
 source = { repository = "https://packagemanager.posit.co/cran/latest" }
@@ -790,6 +844,26 @@ dependencies = [
     "lifecycle",
     "cli",
     "S7",
+]
+
+[[packages]]
+name = "ggiraph"
+version = "0.9.8"
+source = { repository = "https://packagemanager.posit.co/cran/latest" }
+force_source = false
+dependencies = [
+    "cli",
+    { name = "gdtools", requirement = "(>= 0.5.0)" },
+    { name = "ggplot2", requirement = "(>= 4.0.0)" },
+    "htmltools",
+    { name = "htmlwidgets", requirement = "(>= 1.5)" },
+    "MASS",
+    "purrr",
+    { name = "Rcpp", requirement = "(>= 1.1.0)" },
+    { name = "rlang", requirement = "(>= 1.2.0)" },
+    { name = "S7", requirement = "(>= 0.2.0)" },
+    { name = "systemfonts", requirement = "(>= 1.3.1)" },
+    "vctrs",
 ]
 
 [[packages]]
@@ -807,6 +881,17 @@ dependencies = [
     { name = "scales", requirement = "(>= 1.4.0)" },
     { name = "vctrs", requirement = "(>= 0.6.0)" },
     { name = "withr", requirement = "(>= 2.5.0)" },
+]
+
+[[packages]]
+name = "ggridges"
+version = "0.5.7"
+source = { repository = "https://packagemanager.posit.co/cran/latest" }
+force_source = false
+dependencies = [
+    { name = "ggplot2", requirement = "(>= 3.5.0)" },
+    { name = "scales", requirement = "(>= 0.4.1)" },
+    { name = "withr", requirement = "(>= 2.1.1)" },
 ]
 
 [[packages]]
@@ -1002,6 +1087,19 @@ dependencies = [
 ]
 
 [[packages]]
+name = "htmlwidgets"
+version = "1.6.4"
+source = { repository = "https://packagemanager.posit.co/cran/latest" }
+force_source = false
+dependencies = [
+    { name = "htmltools", requirement = "(>= 0.5.7)" },
+    { name = "jsonlite", requirement = "(>= 0.9.16)" },
+    { name = "knitr", requirement = "(>= 1.8)" },
+    "rmarkdown",
+    "yaml",
+]
+
+[[packages]]
 name = "httr"
 version = "1.4.9"
 source = { repository = "https://packagemanager.posit.co/cran/latest" }
@@ -1113,6 +1211,23 @@ version = "0.4.3"
 source = { repository = "https://packagemanager.posit.co/cran/latest" }
 force_source = false
 dependencies = []
+
+[[packages]]
+name = "labelled"
+version = "2.16.1"
+source = { repository = "https://packagemanager.posit.co/cran/latest" }
+force_source = false
+dependencies = [
+    { name = "haven", requirement = "(>= 2.4.1)" },
+    "cli",
+    { name = "dplyr", requirement = "(>= 1.1.0)" },
+    "lifecycle",
+    { name = "rlang", requirement = "(>= 1.1.0)" },
+    "vctrs",
+    "stringr",
+    { name = "tidyr", requirement = "(>= 1.3.0)" },
+    "tidyselect",
+]
 
 [[packages]]
 name = "lambda.r"
@@ -1332,6 +1447,18 @@ dependencies = [
     { name = "tidyr", requirement = "(>= 0.8.0)" },
     "tidyselect",
     "vctrs",
+]
+
+[[packages]]
+name = "mosaicCore"
+version = "0.9.5"
+source = { repository = "https://packagemanager.posit.co/cran/latest" }
+force_source = false
+dependencies = [
+    "dplyr",
+    "rlang",
+    "tidyr",
+    "MASS",
 ]
 
 [[packages]]

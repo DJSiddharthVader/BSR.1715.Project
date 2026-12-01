@@ -39,4 +39,5 @@ dependencies = [
     "tidymodels",
     "variancePartition",
     "ggbeeswarm",
+    "ggformula",
 ]
