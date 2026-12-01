@@ -50,6 +50,14 @@ How many controls are chosen varies, as each bootstrap will have a randomly chos
 
 Here are some example rows from the bootstrapping results
 ```{r load_bootstrapping}
+outcome <- 'case_control_status'
+patient_features <- 
+    list(
+        "current_age", "gender", "ethnicity", "is_religious", "is_married",
+        "n_codes.feature", "history_length",
+        "normalized_mean_time", "KS_vs_uniform", "shannon_entropy", "burstiness",
+        "Alcohol_UD", "Substance_UD"
+    )
 bootstrap_results <- 
     load_all_bootstrap_results(
         # force_redo=TRUE,
@@ -58,14 +66,8 @@ bootstrap_results <-
             all_patient_data_df %>% 
             filter(history_metric != 'unique_codes') %>%  
             filter(outcome.type %notin% c('only_Narrow', 'only_Action', 'Alcohol_UD', 'Substance_UD')),
-        outcome_variable = 'case_control_status',
-        predictors =
-            list(
-                "current_age", "gender", "ethnicity", "is_religious", "is_married",
-                "n_codes.feature", "history_length",
-                "normalized_mean_time", "KS_vs_uniform", "shannon_entropy", "burstiness",
-                "Alcohol_UD", "Substance_UD"
-            )
+        outcome_variable = outcome
+        predictors = patient_features
     ) %>% 
     mutate(log.p=-log10(p.value)) %>% 
     filter(!(log.p == Inf | estimate == Inf)) %>% 
@@ -73,6 +75,9 @@ bootstrap_results <-
 # print bootstrapping results
 bootstrap_results %>% head() %>% kable()
 ```
+
+## Bootstrapping Results
+
 How does the p-value distribution of coeffecient vary across bootstraps
 ```{r plot_bootstrapping}
 #| fig-width: 10
@@ -91,7 +96,7 @@ bootstrap_results %>%
         ) +
         geom_violin(trim=FALSE, alpha=0.6) + 
         geom_quasirandom(width=0.25, alpha=0.5, size=0.25) +
-        geom_hline(yintercept=-log10(0.01), linetype='dashed', color='red', linewidth=0.5) +
+        geom_vline(xintercept=-log10(0.05), linetype='dashed', color='red', linewidth=0.5) +
         facet_wrap(
             ~ outcome.type,
             scales='free_x',
@@ -108,7 +113,7 @@ bootstrap_results %>%
 ```
 How does the actual imbalance per bootstrap compare vs param estimates
 ```{r plot_bootstrapping_vs_proportions}
-#| fig-width: 12
+#| fig-width: 16
 #| fig-height: 8
 
 bootstrap_results %>%
@@ -124,7 +129,8 @@ bootstrap_results %>%
                 )
         ) +
         geom_point(size=0.25, alpha=0.5) +
-        geom_smooth(method='lm') +
+        geom_smooth(method='lm', linewidth=1.25) +
+        geom_hline(yintercept=-log10(0.05), linetype='dashed', color='red', linewidth=1.50) +
         facet_wrap(
             ~ term, scales='free_y',
             # ~ outcome.type, scales='free_y',
@@ -133,7 +139,7 @@ bootstrap_results %>%
         labs(
             x='% of BS samples that are Cases',
             y='-log10(p-value) of Coeffecients',
-            color='Coefficient'
+            color='Outcome'
         ) +
         make_ggtheme() +
         theme(
