@@ -1,0 +1,25 @@
+---
+title:  Featurizing Full Medical History for Modelling
+date: "`r Sys.Date()`"
+---
+
+Conclusions from the Analysis
+
+- Gender + Alcohol UD + Marriage→ Important Variables Impacting SA / SI 
+  - Medical history features such as burstiness seemed to be… 
+  - - Relevant in total dataset vs bootstrapping -> significance deflates
+  - How outcome is defined can change parameter stability significantly
+  - More informative predictors vary more strongly with the level of class imbalance
+
+Possible Improvements + Extensions
+
+- Imputing data to include more samples (esp. cases)
+- Incorporating socio-economic & healthcare accessibility features
+- Many ways to adjust the history featurization
+  - Weight codes by “severity”, cluster by “similarity”
+  - Look at order of code assignments e.g. SI before SA?
+  - Directly include medical history in some kind of time-series mixed model?
+- Causal Modelling, test candidate DAGs of features and compare fitted models
+  - Do demographics influence diagnosis (ICD code assignment) frequency?
+  - How do previous diagnoses influence future diagnoses?
+  - How to adapt bootstrapping (or something else) to handle the class imbalance?

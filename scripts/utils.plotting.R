@@ -2,6 +2,7 @@
 # Dependencies
 ############################################################
 suppressPackageStartupMessages({
+    library(variancePartition) # for canCorPairs() 
     library(GGally)
     library(scales)
     library(cowplot)
@@ -185,60 +186,6 @@ plot_history_feature_distribution <- function(plot_df){
         axis.title=element_blank(),
         axis.text.x=element_text(angle=45, hjust=1, vjust=1)
     )
-}
-
-############################################################
-# Plot Modelling Results
-############################################################
-plot_coefs <- function(model, exponentiate = FALSE, drop_intercept = TRUE) {
-    d <- tidy(model, conf.int = TRUE, exponentiate = exponentiate)
-    if (drop_intercept) d <- d[d$term != "(Intercept)", ]
-    ref <- if (exponentiate) 1 else 0
-    
-    ggplot(d, aes(estimate, reorder(term, estimate))) +
-        geom_vline(xintercept = ref, linetype = "dashed") +
-        geom_pointrange(aes(xmin = conf.low, xmax = conf.high)) +
-        labs(x = if (exponentiate) "Odds ratio (95% CI)" else "Estimate (95% CI)",
-             y = NULL) +
-        make_ggtheme()
-}
-
-plot_binned <- function(model, bins = 50) {
-    d <- 
-        data.frame(
-            fit = fitted(model),
-            y   = model$y
-        )
-    d$bin <- cut(d$fit, breaks = quantile(d$fit, seq(0, 1, length.out = bins + 1)),
-                 include.lowest = TRUE)
-    b <- aggregate(cbind(fit, y) ~ bin, d, mean)
-    
-    ggplot(b, aes(fit, y)) +
-      geom_point() +
-      geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
-      labs(x = "Mean predicted probability", y = "Observed proportion") +
-        make_ggtheme()
-}
-
-plot_resid <- function(model) {
-    d <- 
-        data.frame(
-            fitted = fitted(model),
-            resid  = residuals(model)
-        )
-    
-    p1 <- ggplot(d, aes(fitted, resid)) +
-      geom_point(alpha = 0.2) +
-      geom_hline(yintercept = 0, linetype = "dashed") +
-      labs(title = "Residuals vs fitted") + theme_minimal()
-        make_ggtheme()
-    
-    p2 <- ggplot(d, aes(sample = resid)) +
-      stat_qq(alpha = 0.2) + stat_qq_line() +
-      labs(title = "Normal Q-Q") + theme_minimal()
-        make_ggtheme()
-
-    (p2 + p2) # patchwork arrangement
 }
 
 ############################################################

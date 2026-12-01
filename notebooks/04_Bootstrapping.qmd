@@ -41,10 +41,14 @@ correlation_df %>%
     )
 ```
 
-## Bootstrapping
+## Bootstrapping Setup
 
 Now we can compute bootstrap reuslts, using all cases and randomly selecting a subset of controls.
 How many controls are chosen varies, as each bootstrap will have a randomly chosen "imbalance" between 0.2 - 0.8 i.e. the % of cases will vary randomly between 20%-80% of all samples per bootstrap, pickign however many controls accordingly. This allows us to see how the level of imbalance affects param estimates.
+
+![Diagram explaining how samples are selected for each bootstraps and results compute from each bootstrap. Generated with duckduckgo.ai](notebooks/images/04_how.bootstraps.are.analyzed.png){width=100%}
+
+Here are some example rows from the bootstrapping results
 ```{r load_bootstrapping}
 bootstrap_results <- 
     load_all_bootstrap_results(

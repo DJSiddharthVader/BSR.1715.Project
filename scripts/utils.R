@@ -42,7 +42,7 @@ check_cached_results <- function(
             load_fnc <- readRDS
             save_fnc <- saveRDS
         } else if (output.filetype %in% c('.txt', '.tsv')) {
-            load_fnc <- read_tsv
+            load_fnc <- partial(read_tsv, show_col_types=FALSE)
             save_fnc <- write_tsv
         } else {
             stop(glue('Invalid file extesion: {output.filetype}'))

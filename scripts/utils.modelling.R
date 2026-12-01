@@ -7,7 +7,7 @@ suppressPackageStartupMessages({
     library(tidyverse)
     library(dplyr)
     library(lme4)
-    library(variancePartition) # for canCorPairs() 
+    library(broom)
     library(tidymodels)
 })
 
@@ -160,3 +160,4 @@ load_all_bootstrap_results <- function(force_redo=FALSE, ...) {
         ...
     )
 }
+
