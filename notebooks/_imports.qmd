@@ -16,6 +16,7 @@ knitr::opts_chunk$set(
 
 library(here)
 source(here('scripts', 'basic_imports.R'))
+source(here('scripts','modeling_functions.R'))
 library(knitr) # for kable rendering
 ```
 First we load + combine all the clean data and nest it, so we have a nested tibble, where each row represents a single dataset (features + 1 outcome).
