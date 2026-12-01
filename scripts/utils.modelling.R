@@ -27,6 +27,7 @@ compute_all_feature_correlations <- function(all_patient_data_df, ...){
         names_prefix='outcome.',
         values_from=case_control_status
     ) %>% 
+    select(-c(outcome.Alcohol_UD)) %>% # Alcohol UD is listed as outcome and feature, remove one
     nest(data=-c(history_metric)) %>% 
     mutate(
         vps =
@@ -37,17 +38,11 @@ compute_all_feature_correlations <- function(all_patient_data_df, ...){
                     function(data, ...){
                         # compute variance for all columns
                         data %>% 
-                        select(where(is.numeric), where(is.factor), where(is.integer)) %>% 
-                        mutate(across(where(is.factor), as.integer)) %>% 
-                        pivot_longer(
-                            everything(),
-                            names_to='feature',
-                            values_to='value'
-                        ) %>%
-                        group_by(feature) %>%
-                        summarize(var = var(value)) %>%
+                        # data %>% head(1000) %>% 
                         # exclude any columns with 0 variance
-                        filter(var > 0) %>% 
+                        summarize(across(everything(), ~ n_distinct(.x) > 1)) %>% 
+                        pivot_longer(everything(), names_to='feature', values_to='has_var') %>% 
+                        filter(has_var) %>% 
                         # put all columns into formula
                         pull(feature) %>% 
                         paste0(collapse=' + ') %>% 
@@ -57,6 +52,7 @@ compute_all_feature_correlations <- function(all_patient_data_df, ...){
                         variancePartition::canCorPairs(
                             formula=.,
                             data=data
+                            # data=data %>% head(1000)
                         ) %>%
                         as.data.frame() %>% 
                         rownames_to_column('Feature.X') %>% 

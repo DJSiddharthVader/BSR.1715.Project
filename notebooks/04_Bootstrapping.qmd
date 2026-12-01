@@ -66,7 +66,7 @@ bootstrap_results <-
             all_patient_data_df %>% 
             filter(history_metric != 'unique_codes') %>%  
             filter(outcome.type %notin% c('only_Narrow', 'only_Action', 'Alcohol_UD', 'Substance_UD')),
-        outcome_variable = outcome
+        outcome_variable = outcome,
         predictors = patient_features
     ) %>% 
     mutate(log.p=-log10(p.value)) %>% 
