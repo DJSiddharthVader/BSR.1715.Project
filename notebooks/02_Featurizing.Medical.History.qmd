@@ -70,37 +70,6 @@ all_patient_data_df %>%
             )
     ) %>% 
     filter(!is.na(value), !is.nan(value)) %>% 
-    {
-        ggplot(
-            data=.,
-            mapping=
-                aes(
-                    x=history_shape_feature,
-                    y=value
-                )
-        ) +
-        geom_boxplot() +
-        ggh4x::facet_nested(
-            rows = vars(history_metric), 
-            cols = vars(complexity, history_shape_feature),
-            scales = 'free',
-            independent = 'y',
-            strip = 
-                ggh4x::strip_nested(
-                    by_layer_x = TRUE,
-                    text_x = 
-                        list(
-                            ggplot2::element_text(),  # outer
-                            ggplot2::element_blank()  # inner
-                        )
-                )
-        ) +
-        make_ggtheme() +
-        theme(
-            legend.position='top',
-            axis.title=element_blank(),
-            axis.text.x=element_text(angle=45, hjust=1, vjust=1)
-        )
-    }
+    plot_history_feature_distribution(plot_df=.)
 ```
 

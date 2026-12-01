@@ -19,90 +19,36 @@ We then combine everything tidily and nest to separate different outcomes/metric
 ```{r get_demographics_data}
 demographics_df <- all_patient_data_df$dataset[[1]]
 ```
+
+## Plot Patient Demographics
+
 Plot individual distributions for all `r nrow(demographics_df)` patients with no missing data.
 ```{r plot_demographics, fig.dims=c(6, 8)}
-make_single_ggbar <- function(col_name, plot_df=demographics_df){
-    plot_df %>% 
-    select(!!sym(col_name)) %>%
-    count(!!sym(col_name)) %>% 
-    add_column(feature=col_name) %>%  # dummy x-axis
-    mutate(pct=prop.table(n)) %>%  # counts to percentages
-    arrange(!!sym(col_name)) %>% 
-    mutate(ypos=1 - (cumsum(pct) - pct/2)) %>%  # percentage label position on figure
-    {
-        ggplot(
-            data=.,
-            aes(
-                x=feature,
-                y=pct,
-                fill=.data[[col_name]],
-            )
-        ) + 
-        geom_col(position='stack') +  # stacked bar plot
-        geom_text(
-            aes(
-                label=scales::percent(pct, accuracy=0.1),
-                y=ypos
-            ),
-            vjust=0.5,    # nudge above top of bar
-            size = 3
-        ) + 
-        scale_y_continuous(labels=scales::percent) +
-        guides(fill=guide_legend(ncol=1)) +
-        make_ggtheme() +
-        theme(
-            legend.position='right',
-            axis.title=element_blank()
-        )
-    }
-}
 current_age_dist <- 
     demographics_df %>% select(current_age) %>% add_column(feature='age') %>%
     {
-        ggplot(
-            aes(x=current_age),
-            data=.
-        ) + 
+        ggplot(aes(x=current_age), data=.) + 
         geom_histogram(binwidth=1) +
-        # coord_flip() +
         scale_y_continuous(labels=label_number(scale_cut=cut_short_scale())) +
         make_ggtheme() +
-        theme(
-            axis.text.x=element_text(angle=55),
-            axis.title.y=element_blank()
-        )
+        theme(axis.text.x=element_text(angle=55), axis.title.y=element_blank())
     }
 # make plot with patchwork
+make_single_ggbar_demos <- partial(make_single_ggbar, plot_df=demographics_df)
 design <- "
-CCAB
+ABCC
 DEFG
 "
 {
-    make_single_ggbar('gender')       +
-    make_single_ggbar('ethnicity')    + 
+    make_single_ggbar_demos('gender')       +
+    make_single_ggbar_demos('ethnicity')    + 
     current_age_dist +
-    make_single_ggbar('is_deceased')  +
-    make_single_ggbar('is_religious') +
-    make_single_ggbar('is_cisgender') +
-    make_single_ggbar('is_married')   +
+    make_single_ggbar_demos('is_deceased')  +
+    make_single_ggbar_demos('is_religious') +
+    make_single_ggbar_demos('is_cisgender') +
+    make_single_ggbar_demos('is_married')   +
     plot_layout(design=design)
 }
-```
-Plot crosstabs of everything with w/ Gender
-```{r demographic_pair_plots_by_gender}
-demographics_df %>%
-    select(-FID) %>%
-    ggpairs(
-        binwidth=1,
-        columns=setdiff(colnames(demographics_df), c('FID', 'gender')),
-        mapping=ggplot2::aes(color=gender),
-        proportions='auto',
-        upper = list(continuous = wrap(ggally_cor, displayGrid = FALSE))
-    ) +
-    make_ggtheme() +
-    theme(
-        axis.text.x=element_text(angle=45, hjust=1, vjust=1)
-    )
 ```
 
 ## Defining Patient Outcomes 
@@ -166,72 +112,14 @@ all_patient_outcomes %>%
     summarize(n=n()) %>%
     mutate(pct=prop.table(n)) %>%  # counts to percentages
     mutate(ypos=1 - (cumsum(pct) - pct/2)) %>%  # percentage label position on figure
-    {
-        ggplot(
-            data=.,
-            mapping=
-                aes(
-                    x=outcome.type,
-                    y=pct
-                )
-        ) + 
-        geom_col(aes(fill=case_control_status), position='stack') +  # stacked bar plot
-        geom_text(
-            aes(
-                y=ypos,
-                label=
-                    scales::number(
-                        n,
-                        accuracy=0.1,
-                        scale_cut=scales::cut_short_scale()
-                    ),
-            ),
-            vjust=0.5,    # nudge above top of bar
-            size = 3
-        ) + 
-        facet_grid(
-            cols=vars(outcome.definition),
-            # rows=vars(metric),
-            scales='free'
-        ) +
-        scale_y_continuous(labels=scales::percent) +
-        make_ggtheme() +
-        theme(
-            axis.text.x=element_text(angle=45, hjust=1, vjust=1),
-            axis.title=element_blank(),
-            legend.title=element_blank()
-        )
-    }
+    plot_outcome_frequencies()
 ```
 For those direct outcome cases, we can also plot those extra datapoints to see how our cases vary
 ```{r plot_case_outcome_features, fig.dims=c(6,8)}
-all_patient_outcomes_df %>% 
+all_patient_outcomes %>%
     filter(outcome.type %in% direct_outcomes) %>% 
     filter(case_control_status == 'case') %>% 
-    filter(n_codes < 200) %>%  # wierd outliers
     pivot_longer(starts_with('n_'), names_to='metric', values_to='value') %>% 
-    {
-        ggplot(
-            data=.,
-            mapping=
-                aes(
-                    x=earliest_diagnosis,
-                    y=value,
-                    color=outcome.type
-                )
-        ) + 
-        geom_point() +
-        # geom_smooth(method='lm') +
-        facet_grid(
-            rows=vars(metric),
-            scales='free_y'
-        ) +
-        make_ggtheme() +
-        theme(
-            # axis.text.x=element_text(angle=45, hjust=0.5, vjust=0.5),
-            axis.title.y=element_blank(),
-            legend.title=element_blank()
-        )
-    }
+    plot_case_features()
 ```
 

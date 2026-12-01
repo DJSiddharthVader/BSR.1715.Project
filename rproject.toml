@@ -36,5 +36,7 @@ dependencies = [
     "lubridate",
     "cowplot",
     "ggh4x",
+    "tidymodels",
     "variancePartition",
+    "ggbeeswarm",
 ]
