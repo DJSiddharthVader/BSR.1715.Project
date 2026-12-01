@@ -714,6 +714,8 @@ tidy_combine_outcomes_and_features <- function(
         relationship='many-to-many',
         by='FID'
     ) %>%
+    # remove outlier patient with many many codes
+    filter(n_codes.feature < MAX_CODES_INCLUSION_THRESHOLD) %>% 
     # make every row a full nested tibble that can be cleanly run with a liner model
     nest(
         dataset=

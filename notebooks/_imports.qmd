@@ -18,3 +18,4 @@ library(here)
 source(here('scripts', 'basic_imports.R'))
 library(knitr) # for kable rendering
 ```
+Note that we filter out paitents with more > `MAX_CODES_INCLUSION_THRESHOLD` total codes in their history (< 1%). 

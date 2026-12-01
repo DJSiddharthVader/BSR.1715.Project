@@ -1,3 +1,4 @@
+MAX_CODES_INCLUSION_THRESHOLD <- Inf # exclude any patients wit > .x codes assigned
 # Religiosity 
 ## make list of religions
 # Ones im like erm . do we include bc cultural vs actural organized religion? 
