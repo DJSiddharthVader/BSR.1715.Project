@@ -5,8 +5,6 @@ date: "`r Sys.Date()`"
 
 {{< include _imports.qmd >}} 
 
-## Basic Model Setup
-
 ```{r combine_clean_data_upd}
 # Code important outcome types
 outcome_types_care <- c("Alcohol_UD", "Narrow_SA", "SI", "all_ICD", "Substance_UD", "both_SASI")
@@ -34,6 +32,7 @@ SI_outcome <- (all_patient_data_df %>% filter(outcome.type == "SI"))[[3]][[1]] %
 
 ```
 
+First plot burstiness vs shannon entropy, are these values enriched in cases?
 ```{r plot_burstiness}
 flat_df <- all_patient_data_df %>%
   filter(history_metric == "total_codes") %>% 
@@ -47,6 +46,9 @@ history_ft_trends(flat_df, burstiness, shannon_entropy, case, facet = outcome.ty
 remove(flat_df)
 ```
 
+## Linear Stuff 
+
+Now we build out models from our predictor sets and comapre them with `anova()`
 ```{r glm_modeling}
 
 # Our null models
@@ -123,8 +125,8 @@ anova(fit_SI_mar_gen, fit_SI_mar_gen_age)
 ##################
 # SA/SI + Burstiness +/- Shannon_Ent
 # Filtering out outliers
-quantile(SA_outcome$n_codes.feature, probs = c(0.10, 0.50, 0.90))
-quantile(SI_outcome$n_codes.feature, probs = c(0.10, 0.50, 0.90))
+quantile(SA_outcome$n_codes.feature, probs = c(0.10, 0.50, 0.90), na.rm=TRUE)
+quantile(SI_outcome$n_codes.feature, probs = c(0.10, 0.50, 0.90), na.rm=TRUE)
          
 SA_outcome_bursty <- SA_outcome %>% 
                         filter(n_codes.feature < 2452.9)
@@ -151,11 +153,11 @@ summary(fit_SI_burst_shannon)
 anova(fit_SI_burst, fit_SI_burst_shannon)
 
 ```
-
+Now we can visualize the fit (AIC) across predictors.
 ```{r aic_plots}
 
 # Just quickly filled out a csv with outputs
-aics <- fread("AIC.csv")
+aics <- fread(ALL_COMPARISON_AIC_RESULTS_FILE)
 
 # Shift with models you're curious about
 ggplot((aics %>% filter(cat == "Alcohol UD")), aes(x = formula, y = aic, fill = outcome)) +
@@ -189,6 +191,7 @@ ggplot((aics %>% filter(cat == "Burstiness")), aes(x = formula, y = aic, fill = 
         plot.margin = margin(10, 10, 10, 20))
 
 ```
+What do the specific coefficient p-values look like?
 ```{r plotting_coefficients_best_models}
 # Best models weighing AIC + BIC + ANOVA results
 plot_coefs(fit_SA_gender_alc, exponentiate = TRUE)
@@ -202,10 +205,10 @@ plot_coefs(fit_SI_burst, exponentiate = TRUE)
 
 
 ```
-
+What do the predicted probabilities look like?
 ```{r predicted_probs_example}
 #########################
-# Plotting predicted probs
+# Plotting predicted probs look li
 #########################
 age_center <- mean(SA_outcome$current_age, na.rm = TRUE) 
 grid <- expand.grid(
@@ -234,6 +237,9 @@ ggplot(grid, aes(age, prob, color = gender)) +
 
 ```
 
+## Bayesian Stuff 
+
+Finally the ORs and posterior distributiosn of our predictor sets, showing how alochol UD is a stronger predictor than marital status for SA/SI, with stronger differences for men vs women in both cases.
 ```{r bayes_prior_predicted}
 #########################
 # Bayesian Modeling
@@ -266,64 +272,4 @@ plot_posterior_probability(sa_likelihood_given_relationship)
 
 plot_OR_bayes(si_likelihood_given_relationship)
 plot_posterior_probability(si_likelihood_given_relationship)
-
-
 ```
-
-
-Now we can combine these tables so we have patient demographics + outcomes + medical history features all together
-```{r combine_clean_data_lo}
-all_demographics_data_df              <- load_demographics_data(force_redo=FALSE)
-all_medical_history_shape_features_df <- load_all_patient_history_features(force_redo=FALSE)
-all_patient_outcomes_df               <- load_all_patient_outcomes(force_redo=FALSE)
-# Here adjusting patient out come so it's easier to compare like prior infor of 
-# if someone in SUD or Alc_UD group etc
-adjust_patient_out <- 
-    all_patient_outcomes_df %>%
-    select(FID, outcome.type, n_codes, n_unique_codes) %>%
-    mutate(
-        n_codes = ifelse(is.na(n_codes), 0, n_codes), 
-        n_unique_codes = ifelse(is.na(n_unique_codes), 0, n_unique_codes)
-    ) %>%
-    pivot_wider(
-        names_from  = outcome.type,
-        values_from = c(n_codes, n_unique_codes),
-        names_sep   = "_",
-        values_fill = 0
-    )
-# Same big df as above but with the pivot wider, think
-# I'm also going to add just the case statust 1/0 for each here
-demo_adj_patient_out <- 
-    adjust_patient_out %>%
-    left_join(all_demographics_data_df, by = "FID", relationship = "many-to-many") %>%
-    left_join(all_medical_history_shape_features_df, by = "FID", relationship = "many-to-many")
-# Just merging all vars together
-all_patient_data_df <- 
-    all_patient_outcomes_df %>%
-    mutate(
-        n_codes = ifelse(is.na(n_codes), 0, n_codes), 
-        n_unique_codes = ifelse(is.na(n_unique_codes), 0, n_unique_codes), 
-        case = as.integer(case_control_status == "case")
-    ) %>%
-    left_join(
-        all_demographics_data_df,
-        by = "FID",
-        relationship = "many-to-many"
-    ) %>%
-    # Was only focusing on total_codes just to play around but will see what the unique look like
-    left_join(
-        all_medical_history_shape_features_df %>% 
-        filter(history_metric == "total_codes") %>%
-        rename(total_n_codes = n_codes),
-        by = "FID",
-        relationship = "many-to-many"
-    )
-# print columns
-all_patient_data_df %>% head() %>% kable()
-```
-
-## Parameter Comparisons
-
-Most basic thing, run a glm with all features and look at betas + p-values + variance contributions for each model.
-Basically just `summary(glm(outcome ~ demographics + has_alcohol_UD + has_substance_UD + history_features))`
-

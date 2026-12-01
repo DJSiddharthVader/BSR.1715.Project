@@ -41,9 +41,12 @@ check_cached_results <- function(
         if (output.filetype == '.rds') {
             load_fnc <- readRDS
             save_fnc <- saveRDS
-        } else if (output.filetype %in% c('.txt', '.tsv')) {
+        } else if (output.filetype %in% c('.tsv')) {
             load_fnc <- partial(read_tsv, show_col_types=FALSE)
             save_fnc <- write_tsv
+        } else if (output.filetype %in% c('.csv')) {
+            load_fnc <- partial(read_csv, show_col_types=FALSE)
+            save_fnc <- write_csv
         } else {
             stop(glue('Invalid file extesion: {output.filetype}'))
         }

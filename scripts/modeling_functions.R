@@ -73,8 +73,8 @@ bayes_priors <- function(df, outcome, prior_info, a = 1, b = 1, draws = 1e5){
   odds <- function(p) p / (1 - p)
   or   <- odds(p_y_x) / odds(p_y_notx)
   
-  quantile(p_y_x, c(.025, .5, .975))
-  quantile(or,       c(.025, .5, .975))
+  quantile(p_y_x, c(.025, .5, .975), na.rm=TRUE)
+  quantile(or,       c(.025, .5, .975), na.rm=TRUE)
   
   
   post <- tibble(
@@ -86,10 +86,10 @@ bayes_priors <- function(df, outcome, prior_info, a = 1, b = 1, draws = 1e5){
   
   list(
     table   = tab,
-    p_exposed_ci = quantile(p_y_x, c(.025, .5, .975)),
-    p_unexposed_ci = quantile(p_y_notx, c(.025, .5, .975)),
+    p_exposed_ci = quantile(p_y_x, c(.025, .5, .975), na.rm=TRUE),
+    p_unexposed_ci = quantile(p_y_notx, c(.025, .5, .975), na.rm=TRUE),
     or = or,
-    or_ci   = quantile(or, c(.025, .5, .975)),
+    or_ci   = quantile(or, c(.025, .5, .975), na.rm=TRUE),
     post    = post,
     variables = list(x_sym, y_sym)
   )
