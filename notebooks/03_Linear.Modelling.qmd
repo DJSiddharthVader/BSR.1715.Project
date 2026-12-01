@@ -57,15 +57,21 @@ fit_SA_alc <- linear_model(SA_outcome, case, Alcohol_UD, family = binomial())
 fit_SA_gender_alc <- linear_model(SA_outcome, case, Alcohol_UD , gender, family = binomial())
 fit_SA_gender_alc_2 <- linear_model(SA_outcome, case, Alcohol_UD * gender, family = binomial())
 fit_SA_gender_alc_sub <- linear_model(SA_outcome, case, gender, Alcohol_UD, Substance_UD, family = binomial())
-fit_SA_gender_alc_subc_2 <-  linear_model(SA_outcome, case, gender * Alcohol_UD, Substance_UD, family = binomial())
+fit_SA_gender_alc_sub_2 <-  linear_model(SA_outcome, case, gender * Alcohol_UD, Substance_UD, family = binomial())
 fit_SA_gender_alc_sub_3 <-  linear_model(SA_outcome, case, gender * Alcohol_UD * Substance_UD, family = binomial())
 
 fit_SI_alc <- linear_model(SI_outcome, case, Alcohol_UD, family = binomial())
 fit_SI_gender_alc <- linear_model(SI_outcome, case, Alcohol_UD , gender, family = binomial())
 fit_SI_gender_alc_2 <- linear_model(SI_outcome, case, Alcohol_UD * gender, family = binomial())
 fit_SI_gender_alc_sub <- linear_model(SI_outcome, case, gender, Alcohol_UD, Substance_UD, family = binomial())
-fit_SI_gender_alc_subc_2 <-  linear_model(SI_outcome, case, gender * Alcohol_UD, Substance_UD, family = binomial())
+fit_SI_gender_alc_sub_2 <-  linear_model(SI_outcome, case, gender * Alcohol_UD, Substance_UD, family = binomial())
 fit_SI_gender_alc_sub_3 <-  linear_model(SI_outcome, case, gender * Alcohol_UD * Substance_UD, family = binomial())
+
+AIC(null_fit_SA, fit_SA_alc, fit_SA_gender_alc, fit_SA_gender_alc_2, fit_SA_gender_alc_sub, fit_SA_gender_alc_sub_2, fit_SA_gender_alc_sub_3)
+BIC(null_fit_SA, fit_SA_alc, fit_SA_gender_alc, fit_SA_gender_alc_2, fit_SA_gender_alc_sub, fit_SA_gender_alc_sub_2, fit_SA_gender_alc_sub_3)
+
+AIC(null_fit_SI, fit_SI_alc, fit_SI_gender_alc, fit_SI_gender_alc_2, fit_SI_gender_alc_sub, fit_SI_gender_alc_sub_2, fit_SI_gender_alc_sub_3)
+BIC(null_fit_SI, fit_SI_alc, fit_SI_gender_alc, fit_SI_gender_alc_2, fit_SI_gender_alc_sub, fit_SI_gender_alc_sub_2, fit_SI_gender_alc_sub_3)
 
 summary(fit_SA_alc)
 summary(fit_SA_gender_alc)
@@ -80,10 +86,6 @@ summary(fit_SI_gender_alc_sub)
 
 anova(fit_SI_alc, fit_SI_gender_alc)
 anova(fit_SI_gender_alc, fit_SI_gender_alc_sub)
-
-
-AIC(null_fit_SI, fit_SI_alc, fit_SI_gender_alc, fit_SI_gender_alc_2, fit_SI_gender_alc_sub, fit_SI_gender_alc_sub_2, fit_SI_gender_alc_sub_3)
-BIC(null_fit_SI, fit_SI_alc, fit_SI_mar_gen, fit_SI_gender_alc_2, fit_SI_gender_alc_sub, fit_SI_gender_alc_sub_2, fit_SI_gender_alc_sub_3)
 
 ##################
 # SA/SI + Relationship +/- Gender +/- Age
