@@ -43,11 +43,98 @@ correlation_df %>%
 
 ## Bootstrapping
 
-Ok, case/controls are very imbalanced, so can we apply bootstrapping, so for 10K bootstraps:
+Now we can compute bootstrap reuslts, using all cases and randomly selecting a subset of controls.
+How many controls are chosen varies, as each bootstrap will have a randomly chosen "imbalance" between 0.2 - 0.8 i.e. the % of cases will vary randomly between 20%-80% of all samples per bootstrap, pickign however many controls accordingly. This allows us to see how the level of imbalance affects param estimates.
+```{r load_bootstrapping}
+bootstrap_results <- 
+    load_all_bootstrap_results(
+        # force_redo=TRUE,
+        boot_n = 1000,
+        all_patient_data_df=
+            all_patient_data_df %>% 
+            filter(history_metric != 'unique_codes') %>%  
+            filter(outcome.type %notin% c('only_Narrow', 'only_Action', 'Alcohol_UD', 'Substance_UD')),
+        outcome_variable = 'case_control_status',
+        predictors =
+            list(
+                "current_age", "gender", "ethnicity", "is_religious", "is_married",
+                "n_codes.feature", "history_length",
+                "normalized_mean_time", "KS_vs_uniform", "shannon_entropy", "burstiness",
+                "Alcohol_UD", "Substance_UD"
+            )
+    ) %>% 
+    mutate(log.p=-log10(p.value)) %>% 
+    filter(!(log.p == Inf | estimate == Inf)) %>% 
+    select(-c(p.value))
+# print bootstrapping results
+bootstrap_results %>% head() %>% kable()
+```
+How does the p-value distribution of coeffecient vary across bootstraps
+```{r plot_bootstrapping}
+#| fig-width: 10
+#| fig-height: 6
 
-1. bootstrap pick ALL cases + same number of random controls
-2. Run basic glm as specified above
-3. tidy into neat tabel
+bootstrap_results %>%
+    {
+        ggplot(
+            data=.,
+            mapping=
+                aes(
 
-Now look at bootstrap distributions and compute empirical p-values from unbalanced results above
+                    y=term,
+                    x=log.p
+                )
+        ) +
+        geom_violin(trim=FALSE, alpha=0.6) + 
+        geom_quasirandom(width=0.25, alpha=0.5, size=0.25) +
+        geom_hline(yintercept=-log10(0.01), linetype='dashed', color='red', linewidth=0.5) +
+        facet_wrap(
+            ~ outcome.type,
+            scales='free_x',
+            nrow=1
+        ) +
+        labs(x= '-log(p-value) of Coefficients') +
+        make_ggtheme() +
+        theme(
+            axis.title.y = element_blank(),
+            axis.title.x = element_text(size=15),
+            strip.text = element_text(size=15)
+        )
+    }
+```
+How does the actual imbalance per bootstrap compare vs param estimates
+```{r plot_bootstrapping_vs_proportions}
+#| fig-width: 12
+#| fig-height: 8
 
+bootstrap_results %>%
+    {
+        ggplot(
+            data=.,
+            mapping=
+                aes(
+                    # color=outcome,
+                    color=outcome.type,
+                    y=log.p,
+                    x=case_proportion
+                )
+        ) +
+        geom_point(size=0.25, alpha=0.5) +
+        geom_smooth(method='lm') +
+        facet_wrap(
+            ~ term, scales='free_y',
+            # ~ outcome.type, scales='free_y',
+            nrow=3
+        ) +
+        labs(
+            x='% of BS samples that are Cases',
+            y='-log10(p-value) of Coeffecients',
+            color='Coefficient'
+        ) +
+        make_ggtheme() +
+        theme(
+            axis.title = element_text(size=15),
+            strip.text = element_text(size=15)
+        )
+    }
+```

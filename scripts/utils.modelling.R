@@ -1,3 +1,19 @@
+############################################################
+# Dependencies
+############################################################
+suppressPackageStartupMessages({
+    library(rlang)
+    library(data.table)
+    library(tidyverse)
+    library(dplyr)
+    library(lme4)
+    library(variancePartition) # for canCorPairs() 
+    library(tidymodels)
+})
+
+############################################################
+# Bootstrapping
+############################################################
 compute_all_feature_correlations <- function(all_patient_data_df, ...){
     all_patient_data_df %>%
     unnest(dataset) %>% 
@@ -66,3 +82,81 @@ load_feature_correlations <- function(force_redo=FALSE, ...) {
 }
 
 compute_and_summarize_bootstraps <- function(
+    dataset,
+    outcome_variable,
+    predictors,
+    boot_n,
+    ...){
+    # outcome_variable = 'case_control_status'; predictors = list("current_age", "gender", "ethnicity", "is_religious", "is_married", "n_codes.feature", "history_length", "normalized_mean_time", "KS_vs_uniform", "shannon_entropy", "burstiness", "Alcohol_UD", "Substance_UD")
+    # build all bootstrap models + get coefs
+    tibble(case_proportion=runif(boot_n, 0.2, 0.8)) %>% 
+    mutate(bs_index=row_number()) %>% 
+    mutate(
+        results = 
+            future_pmap(
+                .l=.,
+                .progress = TRUE,
+                .options = furrr_options(seed = TRUE),
+                controls = dataset %>% filter(case_control_status == 'control'),
+                cases = dataset %>% filter(case_control_status == 'case'),
+                model_formula =
+                    # intersect(predictors, valid_predictors) %>%
+                    predictors %>% 
+                    paste0(collapse=' + ') %>%
+                    sprintf('%s ~ %s', outcome_variable, .) %>%
+                    formula(),
+                .f = 
+                    function(controls, cases, case_proportion, model_formula, ...) {
+                        controls %>% 
+                        slice_sample(
+                            n = as.integer(round(nrow(cases) * (1 - case_proportion) / case_proportion)),
+                            replace = FALSE
+                        ) %>% 
+                        bind_rows(cases) %>%
+                        mutate(across(where(is.factor), fct_drop)) %>% 
+                        glm(
+                            data = .,
+                            formula = model_formula,
+                            family = binomial() # logistic regression
+                        ) %>%
+                        broom::tidy(exponentiate = TRUE)
+                    }
+        )
+    ) %>% 
+    unnest(results) %>%
+    select(-c(statistic))
+}
+
+compute_and_summarize_all_bootstraps <- function(
+    all_patient_data_df,
+    outcome_variable,
+    predictors,
+    boot_n=100,
+    boot_seed=20220716,
+    ...){
+    # boot_n=5; boot_seed=20220716; outcome_variable = 'case_control_status'; predictors = list("current_age", "gender", "ethnicity", "is_religious", "is_married", "n_codes.feature", "history_length", "normalized_mean_time", "KS_vs_uniform", "shannon_entropy", "burstiness", "Alcohol_UD", "Substance_UD")
+    all_patient_data_df %>% 
+    mutate(
+        results=
+            future_pmap(
+                .l = .,
+                .f = compute_and_summarize_bootstraps,
+                boot_n = boot_n,
+                outcome_variable = outcome_variable,
+                predictors = predictors,
+                .options = furrr_options(seed = boot_seed),
+                .progress = TRUE
+            )
+    ) %>%
+    select(-c(dataset)) %>% 
+    unnest(results)
+}
+
+load_all_bootstrap_results <- function(force_redo=FALSE, ...) {
+    check_cached_results(
+        results_file=ALL_BOOTSTRAP_RESULTS_DATA_FILE,
+        force_redo=force_redo,
+        results_fnc=compute_and_summarize_all_bootstraps,
+        ...
+    )
+}
