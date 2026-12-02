@@ -267,12 +267,12 @@ Finally the ORs and posterior distributiosn of our predictor sets, showing how a
 #########################
 SA_outcome_bayes <- SA_outcome %>%
                     mutate(case = as.numeric(as.character(case)),
-                           alc_case = as.integer(Alcohol_UD == "Alcohol UD"), 
+                           alc_case = as.integer(Alcohol_UD == "case"), 
                            married_case = as.integer(is_married == "married"))
 
 SI_outcome_bayes <- SI_outcome %>%
   mutate(case = as.numeric(as.character(case)),
-         alc_case = as.integer(Alcohol_UD == "Alcohol UD"), 
+         alc_case = as.integer(Alcohol_UD == "case"), 
          married_case = as.integer(is_married == "married"))
 
 
