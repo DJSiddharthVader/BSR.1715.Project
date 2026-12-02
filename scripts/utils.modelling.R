@@ -15,6 +15,7 @@ suppressPackageStartupMessages({
 # Bootstrapping
 ############################################################
 compute_all_feature_correlations <- function(all_patient_data_df, ...){
+
     all_patient_data_df %>%
     unnest(dataset) %>% 
     select(-FID) %>%
@@ -27,7 +28,12 @@ compute_all_feature_correlations <- function(all_patient_data_df, ...){
         names_prefix='outcome.',
         values_from=case_control_status
     ) %>% 
-    select(-c(outcome.Alcohol_UD)) %>% # Alcohol UD is listed as outcome and feature, remove one
+    select(
+        -c(
+            outcome.Alcohol_UD,
+            outcome.Substance_UD
+        )
+    ) %>% # Alcohol UD is listed as outcome and feature, remove one
     nest(data=-c(history_metric)) %>% 
     mutate(
         vps =
@@ -38,7 +44,6 @@ compute_all_feature_correlations <- function(all_patient_data_df, ...){
                     function(data, ...){
                         # compute variance for all columns
                         data %>% 
-                        # data %>% head(1000) %>% 
                         # exclude any columns with 0 variance
                         summarize(across(everything(), ~ n_distinct(.x) > 1)) %>% 
                         pivot_longer(everything(), names_to='feature', values_to='has_var') %>% 
@@ -65,7 +70,23 @@ compute_all_feature_correlations <- function(all_patient_data_df, ...){
             )
     ) %>%
     select(-c(data)) %>% 
-    unnest(vps)
+    unnest(vps) %>%
+    mutate(
+        across(
+            .cols = starts_with('Feature.'),
+            .names = '{.col}.category',
+            .fn = ~ case_when(
+                    .x %in% PATIENT_HISTORY_SHAPE_FEATURES ~ 'history',
+                    .x %in% PATIENT_DEMOGRAPHICS           ~ 'demographics',
+                    str_detect(.x, '^outcome.')            ~ 'outcome',
+                    .default='Other'
+                )
+        ),
+        across(
+            .cols = starts_with('Feature.'),
+            .fn = ~ str_remove(.x, '^outcome.')
+        )
+    )
 }
 
 load_feature_correlations <- function(force_redo=FALSE, ...) {

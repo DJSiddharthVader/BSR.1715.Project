@@ -10,12 +10,24 @@ date: "`r Sys.Date()`"
 First we want to see how correlated demograpghics, outcomes and medical histories are across patients, are there any underlying relationships in the DGP or in just our random sample that exist already.
 So we simply just plot the correlations of everything together
 ```{r plot_feature_correlations}
+#| fig-width: 14
+#| fig-height: 9
+
+remove_for_heatmap <- 
+    c(
+        'code_frequency',
+        'earliest_diagnosis',
+        'n_codes.outcome',
+        'n_unique_codes'
+    )
 # get feature correlations
 correlation_df <- 
     load_feature_correlations(
-        force_redo=TRUE,
+        # force_redo=TRUE,
         all_patient_data_df=all_patient_data_df
-    )
+    ) %>% 
+    filter(Feature.X %notin% remove_for_heatmap) %>% 
+    filter(Feature.Y %notin% remove_for_heatmap)
 # make heatmpas
 correlation_df %>%
     ggplot(
@@ -32,7 +44,13 @@ correlation_df %>%
         color='white',
         size=2
     ) +
-    facet_wrap(~ history_metric, nrow=1) +
+    # facet_wrap_nested(~ history_metric, nrow=1) +
+    ggh4x::facet_nested(
+        cols = vars(history_metric, Feature.X.category), 
+        rows = vars(Feature.Y.category),
+        space = 'free',
+        scales = 'free'
+    ) +
     make_ggtheme() + 
     theme(
         axis.line=element_blank(),

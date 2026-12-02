@@ -1,4 +1,27 @@
 MAX_CODES_INCLUSION_THRESHOLD <- Inf # exclude any patients wit > .x codes assigned
+PATIENT_DEMOGRAPHICS <- 
+    c(
+        'gender', 
+        'current_age', 
+        'is_deceased', 
+        'is_religious', 
+        'is_married', 
+        'is_relationship', 
+        'is_cisgender', 
+        'ethnicity'
+    )
+PATIENT_HISTORY_SHAPE_FEATURES <- 
+    c(
+        'n_codes.feature', 
+        'history_length', 
+        'n_visits', 
+        'mean_codes_per_visit', 
+        'code_frequency', 
+        'normalized_mean_time', 
+        'KS_vs_uniform', 
+        'shannon_entropy', 
+        'burstiness'
+    )
 # Religiosity 
 ## make list of religions
 # Ones im like erm . do we include bc cultural vs actural organized religion? 
