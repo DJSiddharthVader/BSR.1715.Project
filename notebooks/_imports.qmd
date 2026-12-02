@@ -33,6 +33,7 @@ all_patient_data_df <-
 # print example rows of the first modelling dataset
 all_patient_data_df %>% 
     {.$dataset[[1]]} %>% 
+    select(-c(FID)) %>%  # dont leak patient IDs
     head(2) %>% 
     t() %>% 
     knitr::kable(col.names=c('Column Names', 'Example Row 1', 'Example Row 2'))
