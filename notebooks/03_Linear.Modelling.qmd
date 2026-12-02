@@ -128,29 +128,27 @@ anova(fit_SI_mar_gen, fit_SI_mar_gen_age)
 ##################
 # Combine marriage + gender + alcohol UD
 
-fit_SA_mar_gen_alc <- linear_model(SA_outcome, case, is_married, Alcohol_UD, gender, family = binomial())
+fit_SA_alc_gen_mar <- linear_model(SA_outcome, case, Alcohol_UD, gender, is_married, family = binomial())
 
-anova(fit_SA_mar_gen,fit_SA_mar_gen_alc)
-anova(fit_SA_gender_alc, fit_SA_mar_gen_alc)
-drop1(fit_SA_mar_gen_alc)
+anova(fit_SA_mar_gen,fit_SA_alc_gen_mar)
+anova(fit_SA_gender_alc, fit_SA_alc_gen_mar)
+drop1(fit_SA_alc_gen_mar, test = "LRT")
 
 fit_SI_mar_alc <- linear_model(SA_outcome, case, is_married, Alcohol_UD, family = binomial())
 anova(fit_SI_alc,fit_SI_mar_alc)
 anova(fit_SI_mar, fit_SI_mar_alc)
-drop1(fit_SI_mar_alc)
-
-
+drop1(fit_SI_mar_alc, test = "LRT")
 
 ##################
 # SA/SI + Burstiness +/- Shannon_Ent
 # Filtering out outliers
-quantile(SA_outcome$n_codes.feature, probs = c(0.10, 0.50, 0.90), na.rm=TRUE)
-quantile(SI_outcome$n_codes.feature, probs = c(0.10, 0.50, 0.90), na.rm=TRUE)
+#quantile(SA_outcome$n_codes.feature, probs = c(0.10, 0.50, 0.90), na.rm=TRUE)
+#quantile(SI_outcome$n_codes.feature, probs = c(0.10, 0.50, 0.90), na.rm=TRUE)
          
 SA_outcome_bursty <- SA_outcome %>% 
-                        filter(n_codes.feature < 2452.9)
+                        filter(n_codes.feature < 2000)
 SI_outcome_bursty <- SI_outcome %>%
-                        filter(n_codes.feature < 2452.9)
+                        filter(n_codes.feature < 2000)
 ##################
 null_fit_SA_b <- glm(case ~ 1, data = SA_outcome_bursty, family = binomial())
 null_fit_SI_b <- glm(case ~ 1, data = SI_outcome_bursty, family = binomial())
@@ -222,7 +220,7 @@ plot_coefs(fit_SI_mar_gen, exponentiate = TRUE)
 plot_coefs(fit_SA_burst, exponentiate = TRUE)
 plot_coefs(fit_SI_burst, exponentiate = TRUE)
 
-plot_coefs(fit_SA_mar_gen_alc, exponentiate = TRUE)
+plot_coefs(fit_SA_alc_gen_mar, exponentiate = TRUE)
 plot_coefs(fit_SI_mar_alc, exponentiate = TRUE)
 
 ```
@@ -267,30 +265,34 @@ Finally the ORs and posterior distributiosn of our predictor sets, showing how a
 #########################
 SA_outcome_bayes <- SA_outcome %>%
                     mutate(case = as.numeric(as.character(case)),
-                           alc_case = as.integer(Alcohol_UD == "Alcohol UD"), 
+                           alc_case = as.integer(Alcohol_UD == "case"), 
                            married_case = as.integer(is_married == "married"))
 
 SI_outcome_bayes <- SI_outcome %>%
   mutate(case = as.numeric(as.character(case)),
-         alc_case = as.integer(Alcohol_UD == "Alcohol UD"), 
+         alc_case = as.integer(Alcohol_UD == "case"), 
          married_case = as.integer(is_married == "married"))
 
 
 sa_likelihood_given_alc <- bayes_priors(SA_outcome_bayes, case, alc_case)
 si_likelihood_given_alc <- bayes_priors(SI_outcome_bayes, case, alc_case)
 
+print("SA likelihood given AUD")
 plot_OR_bayes(sa_likelihood_given_alc)
 plot_posterior_probability(sa_likelihood_given_alc)
 
+print("SI likelihood given AUD")
 plot_OR_bayes(si_likelihood_given_alc)
 plot_posterior_probability(si_likelihood_given_alc)
 
 sa_likelihood_given_relationship <- bayes_priors(SA_outcome_bayes, case, married_case)
 si_likelihood_given_relationship <- bayes_priors(SI_outcome_bayes, case, married_case)
 
+print("SA likelihood given marriage")
 plot_OR_bayes(sa_likelihood_given_relationship)
 plot_posterior_probability(sa_likelihood_given_relationship)
 
+print("SI likelihood given marriage")
 plot_OR_bayes(si_likelihood_given_relationship)
 plot_posterior_probability(si_likelihood_given_relationship)
 ```
