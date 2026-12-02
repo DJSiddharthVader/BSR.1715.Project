@@ -123,6 +123,22 @@ anova(fit_SI_mar, fit_SI_mar_gen)
 anova(fit_SI_mar_gen, fit_SI_mar_gen_age)
 
 ##################
+# Combine marriage + gender + alcohol UD
+fit_SA_mar_gen_alc
+fit_SA_mar_gen_alc <- linear_model(SA_outcome, case, is_married, Alcohol_UD, gender, family = binomial())
+
+anova(fit_SA_mar_gen,fit_SA_mar_gen_alc)
+anova(fit_SA_gender_alc, fit_SA_mar_gen_alc)
+drop1(fit_SA_mar_gen_alc)
+
+fit_SI_mar_alc <- linear_model(SA_outcome, case, is_married, Alcohol_UD, family = binomial())
+anova(fit_SI_alc,fit_SI_mar_alc)
+anova(fit_SI_mar, fit_SI_mar_alc)
+drop1(fit_SI_mar_alc)
+
+
+
+##################
 # SA/SI + Burstiness +/- Shannon_Ent
 # Filtering out outliers
 quantile(SA_outcome$n_codes.feature, probs = c(0.10, 0.50, 0.90), na.rm=TRUE)
@@ -203,6 +219,8 @@ plot_coefs(fit_SI_mar_gen, exponentiate = TRUE)
 plot_coefs(fit_SA_burst, exponentiate = TRUE)
 plot_coefs(fit_SI_burst, exponentiate = TRUE)
 
+plot_coefs(fit_SA_mar_gen_alc, exponentiate = TRUE)
+plot_coefs(fit_SI_mar_alc, exponentiate = TRUE)
 
 ```
 What do the predicted probabilities look like?
@@ -247,12 +265,12 @@ Finally the ORs and posterior distributiosn of our predictor sets, showing how a
 SA_outcome_bayes <- SA_outcome %>%
                     mutate(case = as.numeric(as.character(case)),
                            alc_case = as.integer(Alcohol_UD == "case"), 
-                           married_case = as.integer(is_married == "case"))
+                           married_case = as.integer(is_married == "married"))
 
 SI_outcome_bayes <- SI_outcome %>%
   mutate(case = as.numeric(as.character(case)),
          alc_case = as.integer(Alcohol_UD == "case"), 
-         married_case = as.integer(is_married == "case"))
+         married_case = as.integer(is_married == "married"))
 
 
 sa_likelihood_given_alc <- bayes_priors(SA_outcome_bayes, case, alc_case)
