@@ -220,7 +220,7 @@ plot_coefs(fit_SI_mar_gen, exponentiate = TRUE)
 plot_coefs(fit_SA_burst, exponentiate = TRUE)
 plot_coefs(fit_SI_burst, exponentiate = TRUE)
 
-plot_coefs(fit_SA_mar_gen_alc, exponentiate = TRUE)
+plot_coefs(fit_SA_alc_gen_mar, exponentiate = TRUE)
 plot_coefs(fit_SI_mar_alc, exponentiate = TRUE)
 
 ```
