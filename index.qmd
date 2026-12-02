@@ -20,4 +20,3 @@ Here are the steps in our analysis for clean + investigating + interpreting the 
 1. [Concluding Remakrs](notebooks/END_Conclusion.qmd)
 
 ![Mt. Sinai Millions Recruitment Poster](assets/00_Mt.Sinai.Million.Poster.jpg){width=80%}
-
