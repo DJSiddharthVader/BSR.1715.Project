@@ -3,7 +3,7 @@ title: "BSR 1715 Final Project"
 subtitle: "Investiagtion of Medical History & Suicidal Behaviours in the Mt. Sinai Millions Cohort"
 date: November 30 2026
 authors: 
-    - "Lorzena Bartu"
+    - "Lorenza Bartu"
     - "Siddharth Reed"
 ---
 
