@@ -21,7 +21,7 @@ library(knitr) # for kable rendering
 ```
 First we load + combine all the clean data and nest it, so we have a nested tibble, where each row represents a single dataset (features + 1 outcome).
 So every row is a complete dataset with all feautres + the outcome, for each outcome and history feature metric (total vs unique).
-Note that we filter out paitents with more > `MAX_CODES_INCLUSION_THRESHOLD` total codes in their history (< 1%). 
+Note that we filter out paitents with more > `r MAX_CODES_INCLUSION_THRESHOLD` total codes in their history
 ```{r load_and_combine_clean_data}
 # all the data we need, nested per row for testing different definitons/params/metrics
 all_patient_data_df <- 

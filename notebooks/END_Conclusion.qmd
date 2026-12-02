@@ -1,9 +1,7 @@
 ---
-title:  Featurizing Full Medical History for Modelling
+title:  Conclusions from the Analysis
 date: "`r Sys.Date()`"
 ---
-
-Conclusions from the Analysis
 
 - Gender + Alcohol UD + Marriage→ Important Variables Impacting SA / SI 
   - Medical history features such as burstiness seemed to be… 

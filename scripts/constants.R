@@ -1,4 +1,4 @@
-MAX_CODES_INCLUSION_THRESHOLD <- Inf # exclude any patients wit > .x codes assigned
+MAX_CODES_INCLUSION_THRESHOLD <- 500 # exclude any patients wit > .x codes assigned
 PATIENT_DEMOGRAPHICS <- 
     c(
         'gender', 

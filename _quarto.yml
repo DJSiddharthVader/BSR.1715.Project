@@ -22,6 +22,8 @@ website:
         text: Linear Modelling of Patient Outcomes
       - href: notebooks/04_Bootstrapping.qmd
         text: Bootstrapping for Class Imbalance
+      - href: notebooks/END_Conclusion.qmd
+        text: Conclusion
 
 format:
   html:
