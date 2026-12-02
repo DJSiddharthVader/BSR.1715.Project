@@ -1,0 +1,33 @@
+cat,formula,outcome,aic
+Alcohol UD,Null,SI,2880
+Alcohol UD,Alcohol UD,SI,2759
+Alcohol UD,Gender + Alcohol UD,SI,2752
+Alcohol UD,Gender * Alcohol UD,SI,2755
+Alcohol UD,Gender + Alcohol UD + Substance UD,SI,2747
+Alcohol UD,Gender * Alcohol UD + Substance UD,SI,2743
+Alcohol UD,Gender * Alcohol UD * Substance UD,SI,2745
+Alcohol UD,Null,SA,3123
+Alcohol UD,Alcohol UD,SA,3060
+Alcohol UD,Gender + Alcohol UD,SA,3040
+Alcohol UD,Gender * Alcohol UD,SA,3031
+Alcohol UD,Gender + Alcohol UD + Substance UD,SA,3042
+Alcohol UD,Gender * Alcohol UD + Substance UD,SA,3033
+Alcohol UD,Gender * Alcohol UD * Substance UD,SA,3035
+Is_Married,Null,SI,2880
+Is_Married,Is_Married,SI,2812
+Is_Married,Is_Married + Gender,SI,2814
+Is_Married,Is_Married + Gender + Age,SI,2808
+Is_Married,Is_Married * Gender + Age,SI,2808
+Is_Married,Is_Married * Gender * Age,SI,2805
+Is_Married,Null,SA,3123
+Is_Married,Is_Married,SA,3070
+Is_Married,Is_Married + Gender,SA,3029
+Is_Married,Is_Married + Gender + Age,SA,3027
+Is_Married,Is_Married * Gender + Age,SA,3028
+Is_Married,Is_Married * Gender * Age,SA,3034
+Burstiness,Null,SI,2033
+Burstiness,Burstiness,SI,2006
+Burstiness,Burstiness + Shannon Entropy,SI,2000
+Burstiness,Null,SA,2434
+Burstiness,Burstiness,SA,2389
+Burstiness,Burstiness + Shannon Entropy,SA,2387
