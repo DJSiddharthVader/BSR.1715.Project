@@ -124,7 +124,7 @@ anova(fit_SI_mar_gen, fit_SI_mar_gen_age)
 
 ##################
 # Combine marriage + gender + alcohol UD
-fit_SA_mar_gen_alc
+
 fit_SA_mar_gen_alc <- linear_model(SA_outcome, case, is_married, Alcohol_UD, gender, family = binomial())
 
 anova(fit_SA_mar_gen,fit_SA_mar_gen_alc)
