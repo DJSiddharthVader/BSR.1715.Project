@@ -18,4 +18,4 @@ CLEAN_FEATURIZED_HISTORY_DATA_FILE  <- file.path(DATA_DIR, 'clean.patient.histor
 # Results
 FEATURE_CORRELATIONS_DATA_FILE      <- file.path(DATA_DIR, 'feature.correlations.tsv')
 ALL_BOOTSTRAP_RESULTS_DATA_FILE     <- file.path(DATA_DIR, 'all.bootstrap.results.tsv')
-ALL_COMPARISON_AIC_RESULTS_FILE     <- file.path(DATA_DIR, 'GLM_AIC.csv')
+ALL_COMPARISON_AIC_RESULTS_FILE     <- file.path(DATA_DIR, 'AIC.csv')
