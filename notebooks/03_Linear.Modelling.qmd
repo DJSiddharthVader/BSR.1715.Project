@@ -130,9 +130,9 @@ anova(fit_SI_mar_gen, fit_SI_mar_gen_age)
 
 fit_SA_alc_gen_mar <- linear_model(SA_outcome, case, Alcohol_UD, gender, is_married, family = binomial())
 
-anova(fit_SA_mar_gen,fit_SA_mar_gen_alc)
-anova(fit_SA_gender_alc, fit_SA_mar_gen_alc)
-drop1(fit_SA_mar_gen_alc, test = "LRT")
+anova(fit_SA_mar_gen,fit_SA_alc_gen_mar)
+anova(fit_SA_gender_alc, fit_SA_alc_gen_mar)
+drop1(fit_SA_alc_gen_mar, test = "LRT")
 
 fit_SI_mar_alc <- linear_model(SA_outcome, case, is_married, Alcohol_UD, family = binomial())
 anova(fit_SI_alc,fit_SI_mar_alc)
